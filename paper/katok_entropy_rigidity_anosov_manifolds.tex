@@ -1,0 +1,846 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,array,graphicx,placeins,enumitem,needspace}
+\usepackage[margin=1in]{geometry}
+\setlist{topsep=3pt,itemsep=2pt,parsep=0pt,leftmargin=1.8em}
+\usepackage{xurl}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Katok's Entropy Rigidity Conjecture Holds for All Closed Anosov Manifolds Without Curvature Assumptions},
+  pdfauthor={Dave Goel}
+}
+
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\allowdisplaybreaks
+\raggedbottom
+\emergencystretch=1.5em
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\HR}{\mathbb{H}_{\mathbb{R}}}
+\newcommand{\HC}{\mathbb{H}_{\mathbb{C}}}
+\newcommand{\HH}{\mathbb{H}_{\mathbb{H}}}
+\newcommand{\HO}{\mathbb{H}_{\mathbb{O}}}
+\DeclareMathOperator{\Vol}{Vol}
+\DeclareMathOperator{\Isom}{Isom}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\Hess}{Hess}
+\DeclareMathOperator{\Jac}{Jac}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\Length}{Length}
+
+\title[Katok's Entropy Rigidity Conjecture Without Curvature Assumptions]{Katok's Entropy Rigidity Conjecture Holds for All\\Closed Anosov Manifolds Without Curvature Assumptions}
+\author{Dave Goel}
+\subjclass[2020]{Primary 37D40, 53C24, 53D25; Secondary 37D35, 53B40, 53C35}
+\keywords{Katok entropy rigidity conjecture, Anosov geodesic flow, reversible Finsler manifold, rank-one locally symmetric space, contact conjugacy, barycenter method, thermodynamic formalism}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Let $(M, F)$ be a closed connected smooth strongly convex reversible Finsler manifold of dimension $n \ge 3$ with Anosov unit-speed geodesic flow $\phi_t$, with no assumption on the sign of flag or sectional curvature. Extending OpenAI (2026) both to arbitrary curvature sign and to reversible Finsler geometry, we prove that the normalized Liouville measure $m_L$ maximizes topological entropy, $h_{m_L}(\phi_1) = h_{\mathrm{top}}(\phi_1)$, if and only if $(S_F^* M, \alpha, \phi_t)$ is strictly contact $C^\infty$-conjugate (time-preservingly, without passing to a finite cover) to the geodesic flow of a closed negatively curved rank-one locally symmetric Riemannian manifold. For Riemannian metrics this proves Katok's 1982 entropy rigidity conjecture for all closed Anosov manifolds of dimension $n \ge 3$ ($\nabla_g R_g = 0$, complementing Katok's surface theorem) and finite-manifold-cover orbifolds. For reversible Finsler metrics we construct infinite-dimensional non-Riemannian families with prescribed Cartan tensor and $\Vol_{\mathrm{HT}} < \Vol_{\mathrm{BH}}$, and establish $h_{\mathrm{vol}}(F) = h_{\mathrm{top}}(\phi_1)$ alongside a seven-way thermodynamic and periodic-orbit fluctuation rigidity equivalence. Key steps of the proofs are verified in Lean.\footnotemark
+\end{abstract}
+\footnotetext{Selected matrix and moment inequalities of Section~7 are verified in Lean 4, including (7.9) and, for $\mathbb{H}_{\mathbb{R}}^n$, $\mathbb{H}_{\mathbb{C}}^m$ and $\mathbb{H}_{\mathbb{H}}^m$, the pointwise bound in (7.8) with its equality case, together with the step from the central limit theorem to (1.10) and the explicit computations of Section~6. Theorems 1.1, 1.2, 1.3 and 1.5 and Corollary 1.4 are not formalized. Checked with lake comparator using nanoda 0.4.32. Lean source: \url{https://github.com/david44hello/paper_katok-entropy-rigidity-anosov-manifolds/tree/v1/lean}}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Let $M$ be a closed connected smooth manifold of dimension $n \ge 3$ carrying a smooth strongly convex reversible Finsler metric $F : TM \to [0, \infty)$. Thus $F$ is smooth on $TM \setminus 0$, positively homogeneous of degree one, symmetric ($F(x, -v) = F(x, v)$), and has strictly positive definite fiber Hessian $\partial_{vv}^2(\tfrac{1}{2} F^2) > 0$ on $TM \setminus 0$. Passing via the Legendre transform to the slit cotangent bundle $T^* M \setminus 0$, we work on the unit cotangent bundle $\Sigma = S_F^* M = \{(x, p) \in T^* M : F^*(x, p) = 1\}$, the regular level $H = \tfrac{1}{2}$ of the dual Hamiltonian $H(x, p) = \tfrac{1}{2} F^*(x, p)^2$. Let $\alpha = p\,dx|_{\Sigma}$ be the tautological contact $1$-form, $X = X_H|_{\Sigma}$ its Reeb field, $\phi_t : \Sigma \to \Sigma$ the unit-speed geodesic flow, $\iota(x, p) = (x, -p)$ the antipodal flip, and $m_L$ the normalized Liouville contact probability proportional to $|\alpha \wedge (d\alpha)^{n-1}|$. All entropies use natural logarithms per unit flow time.
+
+In 1982, Katok~\cite{Kat82} formulated his celebrated entropy rigidity conjecture, proving it for closed surfaces ($n = 2$) and proving higher-dimensional rigidity inside the conformal class of any locally symmetric metric~\cite[Corollary~2.5]{Kat82}. Local rigidity in negative curvature was proved by Flaminio~\cite{Fla95} and Humbert~\cite{Hum26}, while Foulon~\cite{Fou01} proved smooth contact Anosov entropy rigidity in phase dimension three. OpenAI~\cite{Ope26} proved Katok's conjecture in dimensions $n \ge 3$ under strictly negative sectional curvature by building coherent formal affine plaque fields, analyzing their formal symmetry algebra via Cartan--Guillemin theory, and deducing global $C^\infty$ regularity of the Anosov splitting $E^s \oplus E^u$.
+
+\begin{figure}[t!]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig1_katok_rigidity_landscape.pdf}
+  \caption{Entropy rigidity for closed Anosov manifolds across curvature regimes and metric classes. \textbf{(a)}~Earlier work settled surfaces ($n = 2$)~\cite{Kat82,Fou01}, local or conformal neighborhoods in negative curvature~\cite{Kat82,Fla95,Hum26}, and closed Riemannian manifolds of strictly negative curvature in dimensions $n \ge 3$~\cite{Ope26}. Arbitrary curvature sign, orbifolds, and reversible Finsler flows in $n \ge 3$ remained open. \textbf{(b)}~Theorems~\ref{thm:finsler-rigidity}--\ref{thm:thermo} and Corollary~\ref{cor:orbifold} settle all remaining Anosov cases in dimensions $n \ge 3$ with no curvature-sign hypothesis.}
+  \label{fig:landscape}
+\end{figure}
+
+Two central problems remained open in dimensions $n \ge 3$: removing the strictly negative sectional curvature hypothesis of~\cite{Ope26} in favor of the purely dynamical Anosov condition (which allows arbitrary regions of zero and positive curvature, as in Eberlein~\cite{Ebe73} and Donnay--Pugh~\cite{DP03}), and settling entropy rigidity in the broader reversible Finsler category (the higher-dimensional Finsler counterpart of Foulon~\cite{Fou01}). Figure~\ref{fig:landscape} and Table~\ref{tab:overview} summarize how our four theorems and orbifold corollary resolve both problems and link them to volume entropy, thermodynamic pressure, and periodic-orbit fluctuations.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of prior entropy-rigidity theorems with the curvature-free reversible Finsler and Riemannian results proved in this paper.}
+\label{tab:overview}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Regime / Question} & \textbf{Classical ($n=2$ \& local)}~\cite{Kat82,Fla95,Fou01,Hum26} & \textbf{Negative curvature ($n\ge 3$)}~\cite{Ope26} & \textbf{This paper (Theorems~\ref{thm:finsler-rigidity}--\ref{thm:thermo})} \\
+\midrule
+Curvature-sign assumption & None on surfaces; $K < 0$ in local $n \ge 3$ & Strictly negative sectional curvature ($K < 0$) & \textbf{None:} arbitrary $K = 0$ and $K > 0$ pockets (Anosov) \\
+Metric category & Riemannian / 3D contact Anosov & Riemannian only & \textbf{Reversible Finsler} and Riemannian ($n \ge 3$) \\
+Flow vs.\ metric rigidity & Isometry on surfaces; contact conjugacy in 3D & Metric local symmetry $\nabla_g R_g = 0$ & Strict-contact conjugacy on $M$ (Thm.~\ref{thm:finsler-rigidity}); $\nabla_g R_g = 0$ \& exact marking $\Psi = \phi_{\tau_0} \circ P_\#$ (Thm.~\ref{thm:riem}) \\
+Finsler non-isometry & --- & Not addressed & Infinite-dim.\ family $b \mapsto F_b$, $(C_b)_{111} = -3b(\omega)$, $\Vol_{\mathrm{HT}} < \Vol_{\mathrm{BH}}$ (Thm.~\ref{thm:nonisom}) \\
+Riemannian orbifolds & --- & Manifold case only & All finite-manifold-cover Anosov orbifolds (Cor.~\ref{cor:orbifold}) \\
+Volume \& fluctuations & $h_{\mathrm{vol}} = h_{\mathrm{top}}$ for Riemannian $K \le 0$~\cite{Man79,FM82} & Entropy equality only & Finsler $h_{\mathrm{vol}} = h_{\mathrm{top}}$ + 7-way pressure \& $o(\sqrt{T})$ closed-orbit rigidity (Thm.~\ref{thm:thermo}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+We introduce the dynamical objects needed to state our results. Let $\mu_{\mathrm{BM}}$ denote the unique Bowen--Margulis measure of maximal entropy of the transitive Anosov flow $\phi_t$. Fix a smooth auxiliary Riemannian metric on $\Sigma$ and write $j_t(v) = |\det(D\phi_t|_{E_v^u})|$ and $J(v) = \partial_t|_{t=0}\log j_t(v)$ for the infinitesimal unstable volume-expansion rate. For each real H\"older potential $\psi : \Sigma \to \R$, let $P_{\mathrm{flow}}(\psi)$ be its topological pressure and $\nu_\psi$ its unique equilibrium probability; for $q \in \R$, put $P(q) := P_{\mathrm{flow}}(-qJ)$ and $\mu_q := \nu_{-qJ}$. For any closed geodesic $\gamma$ of length $\ell(\gamma)$, its unstable log-determinant
+\begin{equation}\label{eq:Agamma}
+  A(\gamma) := \log\bigl|\det\bigl(D\phi_{\ell(\gamma)}|_{E^u}\bigr)\bigr| = \int_\gamma J
+\end{equation}
+does not depend on the auxiliary metric on $\Sigma$. For any lifted smooth positive volume on the universal cover $X = \widetilde{M}$, set
+\begin{equation}\label{eq:hvol}
+  h_{\mathrm{vol}}(F) := \lim_{R \to \infty} \frac{1}{R} \log \Vol\bigl(B_F(o, R)\bigr),
+\end{equation}
+whose existence and independence of volume and basepoint $o \in X$ are established in Theorem~\ref{thm:thermo}.
+
+\begin{theorem}[Entropy Rigidity for Reversible Anosov Finsler Manifolds]\label{thm:finsler-rigidity}
+Let $(M, F)$ be a closed connected smooth strongly convex reversible Finsler manifold of dimension $n \ge 3$ whose unit-speed geodesic flow $\phi_t$ on $\Sigma = S_F^* M$ is Anosov. Then
+\begin{equation}\label{eq:ent-eq}
+  h_{m_L}(\phi_1) = h_{\mathrm{top}}(\phi_1)
+\end{equation}
+holds if and only if there exist a closed connected negatively curved rank-one locally symmetric Riemannian manifold $(M_0, g_0)$ (with universal cover isometric to $\HR^n$, $\HC^m$, $\HH^m$, or $\HO^2$ at an appropriate constant overall scale) and a $C^\infty$ diffeomorphism $\Psi : S_F^* M \to S_{g_0}^* M_0$ such that
+\begin{equation}\label{eq:strict-conj}
+  \Psi \circ \phi_t^F = \phi_t^{g_0} \circ \Psi \quad (\forall t \in \R) \qquad \text{and} \qquad \Psi^* \alpha_{g_0} = \alpha_F.
+\end{equation}
+In particular, under~\eqref{eq:ent-eq} the Holmes--Thompson volume of $(M, F)$ equals $\Vol(M_0, g_0)$ and the marked length spectra of $(M, F)$ and $(M_0, g_0)$ coincide under the induced isomorphism $\Psi_* : \pi_1(M) \xrightarrow{\sim} \pi_1(M_0)$.
+\end{theorem}
+
+\begin{theorem}[Non-Upgradeability to Isometry: Reversible Non-Riemannian Families and Volume Characterization]\label{thm:nonisom}
+Let $(M_0, g_0)$ be any closed connected negatively curved rank-one locally symmetric Riemannian manifold of dimension $n \ge 3$. The smooth flow-conjugacy conclusion of Theorem~\ref{thm:finsler-rigidity} cannot be improved to metric isometry in the reversible Finsler category:
+\begin{enumerate}
+  \item \emph{(Infinite-Dimensional Non-Riemannian Family with Prescribed Cartan Tensor)} Fix normal coordinates centered at $x_0 = 0 \in M_0$. There exist an open $C^3$-neighborhood $\mathcal{U}$ of $0$ in the space $C^\infty_{\mathrm{odd}}(S^{n-2})$ of smooth odd functions on $S^{n-2}$ and an injective map $b \mapsto F_b$ from $\mathcal{U}$ into the space of smooth strongly convex reversible Anosov Finsler metrics on $M_0$ (with $F_0 = g_0$) such that every $F_b$ is strictly contact $C^\infty$-conjugate to $(S_{g_0}^* M_0, \alpha_{g_0}, \phi_t^{g_0})$, obeys $h_{m_L}(F_b) = h_{\mathrm{top}}(F_b)$, shares the marked length spectrum and Holmes--Thompson volume of $(M_0, g_0)$, and has primal Cartan tensor $C_b = \tfrac{1}{2} D_v^3(\tfrac{1}{2} F_b^2)$ satisfying the exact identity
+  \begin{equation}\label{eq:cartan-exact}
+    (C_b)_{111}\bigl(0, (1, \omega)\bigr) = -3 b(\omega) \qquad (\forall \omega \in S^{n-2}).
+  \end{equation}
+  In particular, for every $b \neq 0$, $F_b$ is strictly non-Riemannian (not isometric to any Riemannian metric by any base diffeomorphism) and satisfies the strict volume separation
+  \begin{equation}\label{eq:vol-sep}
+    \Vol_{\mathrm{HT}}(M_0, F_b) < \Vol_{\mathrm{BH}}(M_0, F_b).
+  \end{equation}
+  The explicit generating Hamiltonian $G(x, p) = \chi(x) x_1 p_1^3 / |p|_{g_0^*}^2$ produces a one-parameter reversible family $F_s$ with $(C_s)_{111}(0, (1, 2, 0, \dots, 0)) = -\tfrac{576}{625} s + O(s^2)$ and explicit non-quadratic linear witness $\Lambda((F_s^*)^2(0, \cdot)) = s + O(s^2) \neq 0$ for small $s \neq 0$.
+  \item \emph{(Blaschke--Santal\'o Characterization of the Riemannian Locus; Dur\'an~\cite{Dur98})} For any closed connected smooth strongly convex reversible Finsler manifold $(M, F)$, one has $\Vol_{\mathrm{HT}}(M, F) \le \Vol_{\mathrm{BH}}(M, F)$, with equality if and only if $F$ is Riemannian.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Katok's Entropy Rigidity Conjecture for All Closed Anosov Riemannian Manifolds]\label{thm:riem}
+Let $(M, g)$ be a closed connected smooth Riemannian manifold of dimension $n \ge 3$ whose geodesic flow $\phi_t$ is Anosov, with no assumption on the sign of sectional curvature. Then
+\begin{equation}\label{eq:riem-sym}
+  h_{m_L}(\phi_1) = h_{\mathrm{top}}(\phi_1) \iff \nabla_g R_g = 0,
+\end{equation}
+equivalently $(M, g)$ is locally isometric to a rank-one symmetric space of noncompact type ($\HR^n$, $\HC^m$, $\HH^m$, or $\HO^2$) at an arbitrary constant overall scale. When equality holds, the strict-contact conjugacy $\Psi : S_g^* M \to S_{g_0}^* M_0$ of Theorem~\ref{thm:finsler-rigidity} takes the exact form
+\begin{equation}\label{eq:exact-marking}
+  \Psi = \phi_{\tau_0}^{g_0} \circ P_\#, \qquad P_\#(x, p) := \bigl(P(x),\, (DP_x^{-1})^* p\bigr),
+\end{equation}
+for a global Riemannian isometry $P : (M, g) \to (M_0, g_0)$ (with forward cotangent lift $P_\#$) and a constant time shift $\tau_0 \in \R$.
+\end{theorem}
+
+\begin{corollary}[Closed Anosov Riemannian Orbifolds Admitting Finite Manifold Covers]\label{cor:orbifold}
+Let $(O, g)$ be a closed connected smooth Riemannian orbifold of dimension $n \ge 3$ that admits a finite smooth Riemannian manifold cover $\Pi : (M, \tilde{g}) \to (O, g)$. Assume the geodesic flow of $(M, \tilde{g})$ is Anosov, and take the orbifold geodesic flow on $O$ to be its finite quotient. Then $h_{m_L}(\phi_1) = h_{\mathrm{top}}(\phi_1)$ holds on $(O, g)$ if and only if $(O, g)$ is a locally symmetric Riemannian orbifold of strictly negative curvature.
+\end{corollary}
+
+\begin{theorem}[Volume Entropy, Thermodynamic Formalism, and Weighted Sub-Diffusive Closed-Orbit Rigidity]\label{thm:thermo}
+Let $(M, F)$ be a closed connected smooth strongly convex reversible Finsler manifold of dimension $n \ge 3$ with Anosov unit-speed geodesic flow $\phi_t$.
+\begin{enumerate}
+  \item \emph{(Volume Entropy Equality)} The limit $h_{\mathrm{vol}}(F)$ in~\eqref{eq:hvol} exists, is independent of the lifted smooth positive volume and basepoint, and satisfies $h_{\mathrm{vol}}(F) = h_{\mathrm{top}}(\phi_1) > 0$.
+  \item \emph{(Equilibrium Identification and Smooth Pressure)} One has $m_L = \mu_1$, $P(1) = 0$, and $q \mapsto P(q) = P_{\mathrm{flow}}(-qJ)$ is real-analytic on $\R$.
+  \item \emph{(Seven-Way Rigidity Equivalence)} The following conditions are equivalent:
+  \begin{enumerate}[label=(\roman*)]
+    \item $h_{m_L}(\phi_1) = h_{\mathrm{top}}(\phi_1)$;
+    \item $h_{m_L}(\phi_1) = h_{\mathrm{vol}}(F)$;
+    \item $m_L = \mu_{\mathrm{BM}}$;
+    \item $\mu_{q_1} = \mu_{q_2}$ for some $q_1 \neq q_2$ in $\R$, equivalently $P$ is affine on some nontrivial interval, equivalently $P''(q_0) = 0$ for some $q_0 \in \R$;
+    \item there exists $c \in \R$ such that $A(\gamma) = c\,\ell(\gamma)$ for every closed geodesic $\gamma$;
+    \item there exist a real H\"older weight $\psi : \Sigma \to \R$ (with arbitrary pressure $P_{\mathrm{flow}}(\psi) \in \R$), a window width $\Delta > 0$, a sequence $T_k \to \infty$, centers $a_k \in \R$, and half-widths $r_k \ge 0$ with $r_k / \sqrt{T_k} \to 0$ such that the $\psi$-weighted prime periodic-orbit probability $\mu_{T_k, \Delta, \psi}^*$ on $\mathcal{P}^*(T_k, \Delta) = \{\text{prime closed orbits } \gamma : \ell(\gamma) \in (T_k, T_k + \Delta]\}$ satisfies
+    \begin{equation}\label{eq:subdiff-pos}
+      \limsup_{k \to \infty} \mu_{T_k, \Delta, \psi}^*\bigl(\{\gamma \in \mathcal{P}^*(T_k, \Delta) : |A(\gamma) - a_k| \le r_k\}\bigr) > 0,
+    \end{equation}
+    where $\mu_{T, \Delta, \psi}^*(\gamma) \propto \exp(\int_\gamma \psi)$; the same equivalence holds with all periodic orbits $\mathcal{P}(T, \Delta)$ or closed windows $[T, T + \Delta]$;
+    \item $(S_F^* M, \alpha, \phi_t)$ is strictly contact $C^\infty$-conjugate to the geodesic flow of a closed negatively curved rank-one locally symmetric Riemannian manifold (and, when $F = g$ is Riemannian, $\nabla_g R_g = 0$).
+  \end{enumerate}
+  \item \emph{(Non-Rigid Dichotomy)} If conditions (i)--(vii) fail, then $h_{m_L}(\phi_1) < h_{\mathrm{top}}(\phi_1)$, $m_L \perp \mu_{\mathrm{BM}}$, and $P''(q) > 0$ at every $q \in \R$. For every real H\"older potential $\psi$ with equilibrium state $\nu_\psi$, putting $c_\psi = \nu_\psi(J)$ and $\sigma_\psi^2 = \partial_t^2|_{t=0} P_{\mathrm{flow}}(\psi + tJ) > 0$, both the flow Birkhoff integral $T^{-1/2}\int_0^T (J \circ \phi_s - c_\psi)\,ds$ under $\nu_\psi$ and the periodic-orbit observable $T^{-1/2}(A(\gamma) - c_\psi \ell(\gamma))$ under $\mu_{T, \Delta, \psi}^*$ (for every $\Delta > 0$ and any sign of $P_{\mathrm{flow}}(\psi)$) converge in distribution as $T \to \infty$ to $\mathcal{N}(0, \sigma_\psi^2)$. In particular, for every $r(T) = o(\sqrt{T})$,
+  \begin{equation}\label{eq:subdiff-zero}
+    \lim_{T \to \infty} \sup_{a \in \R} \mu_{T, \Delta, \psi}^*\bigl(\{\gamma \in \mathcal{P}^*(T, \Delta) : |A(\gamma) - a| \le r(T)\}\bigr) = 0.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Scope, Prior Art, and the Physical-Time Tonelli Obstruction]\label{rem:scope}
+The strictly negative sectional curvature case of Theorem~\ref{thm:riem} was proved in~\cite{Ope26}. Section~\ref{sec:smooth} builds on its formal plaque-jet, normal-form, Cartan--Guillemin, and realization machinery while replacing every curvature-dependent geometric, dynamical, and rigidity input (summarized in Appendix~\ref{app:trace}). Exact symplectic deformations preserving Holmes--Thompson volume and producing dynamically conjugate non-Riemannian Finsler metrics appear in Abbondandolo--Alves--Sa\u{g}lam--Schlenk~\cite[Appendix~D, pp.~80--85]{AASS23}; Theorem~\ref{thm:nonisom} gives an explicit reversible (odd $1$-homogeneous) realization prescribing a free smooth odd function directly in a component of the primal Cartan tensor with injectivity, while Theorem~\ref{thm:nonisom}(2) recalls Dur\'an's volume comparison~\cite{Dur98}. In Theorem~\ref{thm:thermo}, part~(1) is the reversible Finsler Anosov counterpart of Manning~\cite{Man79} and Freire--Ma\~n\'e~\cite{FM82}, and part~(3)(vi) builds via an elementary constant-shift reduction on Dilsavor--Marshall Reber~\cite[Theorems~1.2 and~3.4]{DMR23} (extending Cantrell--Sharp~\cite{CS21}). Theorem~\ref{thm:finsler-rigidity} does not extend to arbitrary physical-time Tonelli Hamiltonian flows on a regular fiberwise star-shaped level $\Sigma = H^{-1}(e)$: writing $R$ for the Reeb field of $\alpha = \lambda|_{\Sigma}$ and $f := \alpha(X_H) > 0$, one has $X_H = f R$, so $\mathcal{L}_{X_H}\alpha = df$ and $\mathcal{L}_{X_H}(\alpha \wedge (d\alpha)^{n-1}) = R(f)\,\alpha \wedge (d\alpha)^{n-1}$, which need not vanish when $f$ varies along orbits (unlike the Liouville measure induced by $dH$). Passing to Reeb time on a smooth centrally symmetric strongly convex cosphere bundle reduces exactly to Theorem~\ref{thm:finsler-rigidity}.
+\end{remark}
+
+\FloatBarrier
+\section{Weak Vertical Transversality and Dynamical Preliminaries}\label{sec:prelim}
+
+Throughout Sections~\ref{sec:prelim}--\ref{sec:classify}, let $(M, F)$ be a closed connected smooth strongly convex reversible Finsler manifold of dimension $n \ge 3$ whose unit-speed geodesic flow $\phi_t$ on $\Sigma = S_F^* M$ is Anosov, and set $m = n - 1$. We work on the slit cotangent bundle $N = T^* M \setminus 0$ with its tautological $1$-form $\lambda = p\,dx$ and symplectic form $\omega = d\lambda$. The dual Hamiltonian $H(x, p) = \tfrac{1}{2} F^*(x, p)^2$ is smooth on $N$, strictly fiber-convex ($\partial_{pp}^2 H > 0$), positively $2$-homogeneous, and even ($H(x, -p) = H(x, p)$). Put $\alpha := \lambda|_{\Sigma}$ on $\Sigma = H^{-1}(\tfrac{1}{2})$. Euler's homogeneity theorem gives $\lambda(X_H) = p \cdot \partial_p H = 2H = 1$ on $\Sigma$. Meanwhile $\iota_{X_H}\omega = -dH = 0$ on $T\Sigma$, so $X := X_H|_{\Sigma}$ is the Reeb vector field of $\alpha$. In particular, $\phi_t$ preserves $\alpha$, $d\alpha$, and the normalized contact probability $m_L$ proportional to $|\alpha \wedge (d\alpha)^m|$. The antipodal flip $\iota(x, p) = (x, -p)$ preserves both $\Sigma$ and $m_L$, obeys $\iota^*\alpha = -\alpha$, and conjugates $\phi_t$ to $\phi_{-t}$.
+
+Because $\phi_t$ is Anosov on compact $\Sigma$, there is a continuous $D\phi_t$-invariant splitting $T\Sigma = E^s \oplus \R X \oplus E^u$ with uniform exponential contraction on $E^s$ in positive time and on $E^u$ in negative time. Invariance of $\alpha$ and contraction imply $\alpha|_{E^s} = 0$, $\alpha|_{E^u} = 0$, $d\alpha|_{E^s \times E^s} = 0$, and $d\alpha|_{E^u \times E^u} = 0$, so $\ker\alpha = E^s \oplus E^u$ is a transverse Lagrangian splitting of $(\ker\alpha, d\alpha)$ with $\dim E^s = \dim E^u = m$.
+
+\begin{proposition}[Weak Vertical Transversality, Absence of Conjugate Points, and Polar Nonsingularity]\label{prop:trans}
+Let $V = \ker(d\pi) \subset T(T^* M \setminus 0)$ be the full vertical Lagrangian subbundle of $(T^* M \setminus 0, \omega)$. For every $z \in \Sigma$,
+\begin{equation}\label{eq:vert-trans}
+  \bigl(E_z^s \oplus \R X(z)\bigr) \cap V_z = \{0\} \qquad \text{and} \qquad \bigl(E_z^u \oplus \R X(z)\bigr) \cap V_z = \{0\}.
+\end{equation}
+Thus $d\pi : E_z^i \oplus \R X(z) \to T_{\pi(z)} M$ ($i = s, u$) are linear isomorphisms with uniformly bounded inverses on $\Sigma$, $\Sigma$ has no conjugate points, and for every $o$ in the universal cover $X = \widetilde{M}$ the polar map $(v, r) \mapsto \pi(\phi_r v)$ on $S_{F, o}^* X \times (0, \infty)$ is a local diffeomorphism.
+\end{proposition}
+
+\begin{proof}
+Identify $N = T^* M \setminus 0$ with $\Sigma \times \R$ via $p \mapsto (p / F^*(p), \log F^*(p))$ and give $N$ the resulting complete product Riemannian metric. This verifies the completeness hypothesis of~\cite[Section~3, p.~1426]{CGIP03}. The $(2n-2)$-form $\omega^{n-1} = d(\lambda \wedge (d\lambda)^{n-2})$ is exact on $N$ and hence on $\Sigma$. Even if $M$ is non-orientable, $N$ is oriented by $\omega^n$ and $\Sigma$ is oriented by $\iota_Y \omega^n$ for any transverse vector field $Y$. Stokes's theorem in~\cite[Proposition~3.1, p.~1427]{CGIP03} therefore holds on $\Sigma$. Moreover, $\Sigma = H^{-1}(\tfrac{1}{2})$ is compact and connected, its Hamiltonian flow is complete, and compactness gives the bounding condition of~\cite[Section~4.2, p.~1430]{CGIP03}. Since $\partial_{pp}^2 H(x, p) > 0$ along $\Sigma$, the local calculation in~\cite[Lemma~A.1, pp.~1436--1437]{CGIP03} needs only a neighborhood of $\Sigma$ in $N$ (with no smoothness at the zero section) and shows that $(H, \Sigma, V)$ is optical with respect to $V$.
+
+By~\cite[Lemma~4.10, p.~1435]{CGIP03}, the invariant weak bundles $E^{cs} := E^s \oplus \R X$ and $E^{cu} := E^u \oplus \R X$ form continuous Lagrangian sections $\Sigma \to \Lambda(\Sigma)$ in the Lagrangian Grassmann bundle of $(N, \omega)$. We apply~\cite[Theorem~4.8(a)--(b), p.~1434]{CGIP03} to both $e = E^{cs}$ and $e = E^{cu}$ (see also~\cite[Corollary~4.11, p.~1436]{CGIP03}, which extends Klingenberg~\cite{Kli74}, Ma\~n\'e~\cite{Man87}, and Paternain--Paternain~\cite{PP94}). This rules out $V$-conjugate points and yields $E_z^{cs} \cap V_z = E_z^{cu} \cap V_z = \{0\}$ for every $z \in \Sigma$. Note that any $v = w + c X(z) \in E_z^{cs} \cap V_z$ with $w \in E_z^s$ obeys $0 = \alpha(v) = c$, so weak and strong vertical transversality agree on $\Sigma$. Because $\dim(E_z^i \oplus \R X(z)) = n = \dim T_{\pi(z)} M$, compactness ensures that $d\pi|_{E^i \oplus \R X}$ has uniformly bounded inverse.
+
+Now lift to $S_F^* X$ and fix $o \in X$, $v \in S_{F, o}^* X$, and $r > 0$, setting $p = \phi_r v$. The radial derivative $\partial_r(\pi\phi_r v) = d\pi(X(p))$ satisfies $p(d\pi(X(p))) = \alpha_p(X(p)) = 1$. On the other hand, take any $w \in T_v(S_{F, o}^* X) = V_v \cap T_v \Sigma \subset \ker\alpha_v$. Contact invariance gives $D\phi_r w \in \ker\alpha_p$, so $p(d\pi(D\phi_r w)) = \alpha_p(D\phi_r w) = 0$. Thus radial and angular images are complementary. If $d\pi(D\phi_r w) = 0$, then $D\phi_r w \in V_p$, which forces $w = 0$ because there are no $V$-conjugate points~\cite[Theorem~4.8(a) and Remark~A.2, p.~1437]{CGIP03}. The differential of $(v, r) \mapsto \pi(\phi_r v)$ is therefore invertible at every point of $S_{F, o}^* X \times (0, \infty)$.
+\end{proof}
+
+\begin{lemma}[Orientation Cover, Absolute Continuity, Ergodicity, and Uniform Plaque Bounds]\label{lem:prelim}
+\leavevmode
+\begin{enumerate}
+  \item Passing to the connected orientation double cover $\widehat{M} \to M$ (if $M$ is non-orientable) leaves $h_{\mathrm{top}}(\phi_1)$ and $h_{m_L}(\phi_1)$ unchanged; smoothness of lifted strong bundles descends to $\Sigma$. On an oriented base, $d\pi$ identifies $E_z^u$ with $\ker p \subset T_{\pi(z)} M$ (oriented by the positive transverse vector $d\pi X(z)$), orienting both $E^u$ and $E^s$.
+  \item On $\Sigma$, the strong and weak foliations $W^s, W^u, W^{ws}, W^{wu}$ are transversely absolutely continuous with locally bounded Jacobians in both directions, and $m_L$ is ergodic and fully supported; hence $\phi_t$ is topologically transitive and there exist arbitrarily large times $T > 0$ for which $f = \phi_T$ is ergodic for $m_L$.
+  \item The strong and weak foliations admit smooth local plaque charts on uniform geometric neighborhoods whose chart and inverse norms are uniformly bounded at every fixed finite order $r \ge 2$ and whose finite leaf jets vary continuously with the center. On uniformly sized local strong stable plaques, every fixed positive derivative order of $f^j$ decays exponentially in $j \ge 0$ (and analogously for $f^{-j}$ on strong unstable plaques), while on bounded weak flow boxes all fixed-order derivatives stay uniformly bounded.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Lift an auxiliary Riemannian metric from $\Sigma$ to the cover $\widehat{\Sigma} \to \Sigma$ of degree $d \in \{1, 2\}$. Choose $\varepsilon > 0$ below half the covering injectivity radius. If two projected orbit segments stay within $\varepsilon$ on $[0, T]$, then lifts starting within $\varepsilon$ in the same sheet stay within $\varepsilon$ upstairs on $[0, T]$. Each $(T, \varepsilon)$-Bowen ball downstairs therefore lifts to $d$ disjoint balls of the same radius upstairs, so $h_{\mathrm{top}}(\phi_1)$ is unchanged. Projecting $\widehat{m}_L$ onto $m_L$ gives $h_{\widehat{m}_L}(\widehat{\phi}_1) \ge h_{m_L}(\phi_1)$. For the reverse bound, take any finite measurable partition upstairs. Conditioned on the pullback of the downstairs Borel $\sigma$-algebra, each conditional distribution is supported on at most $d$ fiber points, so the conditional entropy of the $k$-step join is at most $\log d$. The relative entropy rate is zero, and the entropy addition formula gives $h_{\widehat{m}_L}(\widehat{\phi}_1) = h_{m_L}(\phi_1)$. Because $\alpha(E^u) = 0$, Proposition~\ref{prop:trans} shows that $d\pi$ maps $E_z^u$ isomorphically onto $\ker p$. That orients $E^u$, and $\iota$ then orients $E^s$.
+
+(2) Fisher and Hasselblatt~\cite[Definitions~8.1.18--8.1.19 and Theorems~8.1.26--8.1.27, pp.~377--380]{FH19}, combined with the strong holonomy theorem~\cite[Theorem~12.7.5, pp.~612--620]{FH19} for a long time map, show that the strong and weak foliations of any $C^2$ volume-preserving Anosov flow are transversely absolutely continuous with locally bounded two-sided Jacobians, and that $m_L$ is ergodic. To pass from strong to weak holonomy $h$ between two smooth $m$-dimensional transversals, thicken both by a short flow interval $I$, apply the strong two-sided volume estimate to $H(a, t) = (h(a), t + \tau(a))$ on $E \times I$, and integrate over $I$ by Fubini's theorem (as in~\cite[Lemma~8.7]{Ope26}). Since $m_L$ has full support, $\phi_t$ is topologically transitive. Moreover, $L^2(m_L)$ is separable, so the flow has at most countably many nonzero angular eigenfrequencies $\lambda \in \R \setminus \{0\}$. Pick $T > 0$ such that $T\lambda \notin 2\pi\Z$ for every such $\lambda$. Then $f = \phi_T$ is ergodic: any nonconstant $f$-invariant $L^2$ function would expand along $T$-periodic flow translates into Fourier modes with frequencies in $(2\pi/T)\Z$, and only the zero mode could survive, contradicting ergodicity of $\phi_t$.
+
+(3) Fix a large time step $T > 0$ and uniformly bounded smooth charts along $\phi_{iT}(z)$ adapted to $E^s \oplus (\R X \oplus E^u)$ with unit center vector $X$. Each step map has the form $(a, b) \mapsto (A_i a, B_i b) + R_i(a, b)$, where $\|A_i\| \le \lambda < 1$, $\|B_i^{-1}\| \le 1$, and $R_i$ vanishes to first order with uniform derivative bounds at every fixed order. Pick $\rho \in (\lambda, 1)$ and norm sequences $z = (a_i, b_i)_{i \ge 0}$ by $\sup_{i \ge 0} \rho^{-i} |z_i|$. For a given $a_0$, consider the operator sending $(a_i, b_i)$ to $(a'_i, b'_i)$ defined by $a'_0 = a_0$, $a'_{i+1} = A_i a_i + R_i^s(z_i)$, and $b'_i = B_i^{-1}(b_{i+1} - R_i^{cu}(z_i))$. Its linear part has norm at most $\max(\lambda/\rho, \rho) < 1$. On a fixed small ball, its nonlinear part has uniformly small Lipschitz constant and uniformly bounded derivatives at every fixed order, because extra factors of $\rho^i$ only aid decay. By the uniform implicit function theorem, the unique fixed point depends smoothly on $a_0$ with uniform $C^r$ bounds at every fixed $r$. By~\cite[Theorem~6.1.1]{FH19}, the graph $a_0 \mapsto b_0$ is the local strong stable plaque. Compactness, uniqueness, and continuous dependence of finitely many steps give $C^0$ continuity in the center, and interior interpolation against the uniform $C^{r+1}$ bounds upgrades this to continuity of all finite leaf jets. Time reversal and flow thickening handle the remaining three foliations. Finally, induction on derivative order via the chain rule yields exponential decay of every positive derivative of $f^j$ along strong stable plaques: the order-$r$ term carries a contracting factor, while every lower-order term involves at least two positive-order derivatives (compare~\cite[Lemma~2.2]{Ope26}).
+\end{proof}
+
+\begin{proposition}[Auxiliary-Metric Conormal Volume Forms Without Riccati Positivity]\label{prop:conormal}
+Fix a smooth auxiliary Riemannian metric on $\Sigma$ and set $j_t(v) = |\det(D\phi_t|_{E_v^u})|$ and $J(v) = \partial_t|_{t=0}\log j_t(v)$ (measured in the induced volume on $E^u$, requiring no orientability of $M$ for part~(1); when $M$ is oriented, $j_t(v) = \det_V(D\phi_t|_{E_v^u})$ for the induced oriented volume $V$ on $E^u$).
+\begin{enumerate}
+  \item $J$ is H\"older continuous on $\Sigma$, has uniformly bounded continuously varying finite leaf jets on weak unstable plaques, and obeys $P_{\mathrm{flow}}(-J) = 0$ with $m_L$ as the unique equilibrium state of $-J$; moreover $h_{\mathrm{top}}(\phi_1) \ge h_{m_L}(\phi_1) > 0$.
+  \item If $h_{m_L}(\phi_1) = h_{\mathrm{top}}(\phi_1) = h$, there exists a H\"older function $U : \Sigma \to \R$, smooth along weak unstable plaques with uniformly bounded continuously varying finite leaf jets, such that $J = h + XU$.
+  \item Under~(2), assuming $M$ is oriented (otherwise passing to its connected orientation double cover), there exist continuous horizontal $m$-forms $u, w$ on $\Sigma$ ($\iota_X u = \iota_X w = 0$), with $u$ annihilating $E^u$ and $w$ annihilating $E^s$, such that
+  \begin{equation}\label{eq:uw}
+    \phi_t^* u = e^{-ht} u, \qquad \phi_t^* w = e^{ht} w, \qquad u \wedge w = c_* (d\alpha)^m \quad (c_* \neq 0).
+  \end{equation}
+  The form $u$ has uniformly bounded continuously varying finite leaf jets on weak unstable plaques, and $w$ has the same property on weak stable plaques. In any flow-box chart $(p, \tau)$ with $X = \partial_\tau$ and $\alpha = d\tau + \theta(p)$, one has $u = e^{-h\tau} u(p)$ and $w = e^{h\tau} w(p)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) By definition $\log j_t(v) = \int_0^t J(\phi_r v)\,dr$, and $J(v)$ is the trace on $E_v^u$ of half the Lie derivative of the auxiliary metric along $X$. Because $\phi_t$ is Anosov, $E^u$ is H\"older continuous (smoothing its orthogonal projection gives a nearby smooth plane field whose forward graph transforms converge exponentially while their Lipschitz constants grow at most exponentially, balancing to a H\"older bound), so $J$ is H\"older. On any weak unstable plaque, $E^u = T W^{wu} \cap \ker\alpha$, so Lemma~\ref{lem:prelim}(3) gives uniformly bounded continuously varying finite leaf jets for $J$ along weak unstable plaques.
+
+In~\cite[Definition~8.4.1, Propositions~8.4.3--8.4.4, and Corollary~8.4.5, pp.~405--408]{FH19}, Fisher and Hasselblatt use the opposite sign $J_{\mathrm{FH}} := -\partial_t|_{t=0}\log|\det(D\phi_t|_{E^u})| = -J$. Applying~\cite[Propositions~8.4.3--8.4.4]{FH19} to $\Sigma$ gives $P_{\mathrm{flow}}(-J) = P_{\mathrm{flow}}(J_{\mathrm{FH}}) = 0$ and, for every small fixed Bowen radius $\varepsilon > 0$,
+\begin{equation}\label{eq:bowen-vol}
+  C^{-1} \le m_L\bigl(B_t(v, \varepsilon)\bigr)\, j_t(v) \le C \qquad (\forall v \in \Sigma,\; t \ge 0),
+\end{equation}
+because $m_L$ and auxiliary Riemannian volume are comparable on compact $\Sigma$. Pick a finite measurable partition $\mathcal{Q}$ of $\Sigma$ with diameter small enough that points in the same atom remain within $\varepsilon$ on $[0, 1]$. For every $k \ge 1$ and $v \in \Sigma$, the $k$-step itinerary atom $\mathcal{Q}_k(v)$ lies in $B_k(v, \varepsilon)$, so~\eqref{eq:bowen-vol} yields
+\[
+  -\frac{1}{k}\int_\Sigma \log m_L\bigl(\mathcal{Q}_k(v)\bigr)\,dm_L(v) \ge \frac{1}{k}\int_\Sigma \log j_k(v)\,dm_L(v) - \frac{\log C}{k} = \int_\Sigma J\,dm_L - \frac{\log C}{k}.
+\]
+Letting $k \to \infty$ gives $h_{m_L}(\phi_1) \ge h_{m_L}(\phi_1, \mathcal{Q}) \ge \int_\Sigma J\,dm_L$. The variational principle with $P_{\mathrm{flow}}(-J) = 0$ gives $h_{m_L}(\phi_1) - \int_\Sigma J\,dm_L \le 0$, so $h_{m_L}(\phi_1) = \int_\Sigma J\,dm_L$ and $m_L$ is the unique equilibrium state of $-J$~\cite[Theorem~3.1, p.~14]{Cli24}. Uniform expansion of $D\phi_t|_{E^u}$ at large times gives $\int_\Sigma J\,dm_L = t^{-1}\int_\Sigma \log j_t\,dm_L > 0$, hence $h_{m_L}(\phi_1) > 0$.
+
+(2) Assume $h_{m_L}(\phi_1) = h_{\mathrm{top}}(\phi_1) = h$. Then $m_L$ is the unique measure of maximal entropy (equilibrium state of the zero potential on the transitive locally maximal hyperbolic set $\Sigma$~\cite[Definition~2.10, p.~11]{Cli24}). By~\cite[Theorem~3.1 and Equation~(1.5), pp.~3, 14]{Cli24}, for a small fixed $\varepsilon > 0$ valid for both bounds, $m_L(B_t(v, \varepsilon))$ is comparable up to constants to $e^{-ht}$. Comparing with~\eqref{eq:bowen-vol} along $k$ repetitions of any periodic orbit $\gamma$ of period $L$ gives $k|\log j_L(\gamma) - hL| \le C'$ for all $k \ge 1$, so $\int_\gamma (J - h) = 0$ on every periodic orbit $\gamma$. The Liv\v{s}ic theorem~\cite[Theorem~7.2.1, p.~330]{FH19} gives a H\"older function $U : \Sigma \to \R$, differentiable along $X$, with $J = h + XU$. For $v, w$ on a local strong unstable plaque, backward contraction and H\"older continuity give
+\begin{equation}\label{eq:U-int}
+  U(w) - U(v) = \int_{-\infty}^0 \bigl(J(\phi_r w) - J(\phi_r v)\bigr)\,dr.
+\end{equation}
+By Lemma~\ref{lem:prelim}(3), every positive leaf derivative of the integrand decays exponentially as $r \to -\infty$. We may therefore differentiate under the integral sign. The relation $XU = J - h$ gives the flow and mixed derivatives on weak unstable plaques, and interpolation shows that all finite leaf jets vary continuously.
+
+(3) Assume $M$ is oriented. Identify $Q = \ker\alpha / E^u$ with $(E^u)^*$ via the nondegenerate pairing $[z] \mapsto d\alpha(z, \cdot)|_{E^u}$. Equip $Q$ with the top covolume that evaluates to $1$ on the dual of any positively oriented $V$-unit basis of $E^u$, pull it back to $\ker\alpha$, and extend horizontally to $T\Sigma$ by $\iota_X \nu = 0$. Because $D\phi_t$ preserves $d\alpha$, the induced map on $Q$ is the inverse transpose of $D\phi_t|_{E^u}$, so $\phi_t^*\nu = j_t^{-1}\nu$. Now set
+\begin{equation}\label{eq:uw-def}
+  u := e^U \nu \qquad \text{and} \qquad w := \iota^* u.
+\end{equation}
+Then $\phi_t^* u = e^{U \circ \phi_t - \log j_t}\nu = e^{U - ht}\nu = e^{-ht} u$, while $\phi_t^* w = \iota^*(\phi_{-t}^* u) = e^{ht} w$. Since $E^u$ and $Q$ vary smoothly along weak unstable plaques, $u$ has uniformly bounded, continuously varying finite jets along weak unstable plaques, and $w$ has the symmetric regularity along weak stable plaques. Moreover, $E^u$ and $E^s$ are complementary inside $\ker\alpha$, so $u \wedge w$ is a nowhere-zero continuous $\phi_t$-invariant top form on $\ker\alpha$. Its ratio with $(d\alpha)^m$ is continuous and flow-invariant. Since $m_L$ is ergodic and fully supported, this ratio is constant. In flow-box coordinates $(p, \tau)$ with $X = \partial_\tau$ and $\alpha = d\tau + \theta(p)$, the relations $\phi_t^* u = e^{-ht} u$ and $\iota_X u = 0$ immediately yield $u = e^{-h\tau} u(p)$ and $w = e^{h\tau} w(p)$.
+\end{proof}
+
+\section{Self-Contained Finsler Endpoint Geometry and Uniform Visibility}\label{sec:endpoints}
+
+Let $X = \widetilde{M}$ be the universal cover of $M$, endowed with the lifted reversible Finsler metric $F$, distance $d$, and unit cotangent bundle $S = S_F^* X$ with lifted projection $\pi : S \to X$, tautological form $\alpha$, Reeb flow $\phi_t$, flip $\iota$, and lifted foliations $\widetilde{W}^s, \widetilde{W}^u, \widetilde{W}^{ws}, \widetilde{W}^{wu}$. Fix an auxiliary lifted Riemannian metric on $S$ and on $X$ for local derivative norms; all global distances on $X$ are $F$-distances.
+
+\begin{proposition}[Diffeomorphic Weak-Leaf Graphs, Exact Calibration, Busemann Functions, and Triangle Inequality]\label{prop:busemann}
+Fix a basepoint $o \in X$ and set $D := S_{F, o}^* X \cong S^{n-1}$.
+\begin{enumerate}
+  \item For every $z \in S$, $\pi : \widetilde{W}^{ws}(z) \to X$ is a global $C^\infty$ diffeomorphism. Every weak stable leaf meets $D$ in a unique point $\eta = z^+ \in D$, and its inverse is a smooth unit-covector graph $N_\eta(x) = (x, p_\eta(x))$ ($x \in X$) whose fixed-order spatial derivatives in lifted charts are uniformly bounded independently of $\eta$ and $x$.
+  \item The endpoint maps $z \mapsto z^+ \in D$ and $z \mapsto z^- := (\iota z)^+ \in D$ are continuous, satisfy $z^- \neq z^+$ everywhere, and restrict to homeomorphisms on every fiber $S_{F, x}^* X \to D$; the map $(x, \eta) \mapsto N_\eta(x)$ is jointly continuous.
+  \item For each $\eta \in D$, the $1$-form $p_\eta$ is closed on simply connected $X$, defining a unique smooth function $b_\eta : X \to \R$ with $db_\eta = -p_\eta$ and $b_\eta(o) = 0$. The map $(x, \eta) \mapsto b_\eta(x)$ is jointly continuous (uniformly on compact spatial subsets), each $b_\eta$ is $1$-Lipschitz for $d$, and $b_\eta(\pi\phi_t(N_\eta(x))) = b_\eta(x) - t$ for all $t \in \R$.
+  \item Every unit-speed geodesic segment in $X$ is the unique global $d$-minimizer between its endpoints. In particular, polar coordinates on $S_{F, o}^* X \times (0, \infty)$ map diffeomorphically onto $X \setminus \{o\}$, and $X$ is contractible.
+  \item On each graph $N_\eta(X)$, the strong stable leaves are precisely the level sets $\{N_\eta(x) : b_\eta(x) = r\}$ ($r \in \R$), which are connected. Within any strong stable (or strong unstable) level, two points with base distance $d(x, y) \le L$ have intrinsic leaf distance bounded by $C(L)$ (and by $C L$ when $L \le 1$), uniformly in $\eta$ and $r$.
+  \item Letting $c_\eta(s) = \pi(\phi_s \eta)$ ($s \ge 0$) be the unit-speed ray from $o$ with initial covector $\eta$, one has
+  \begin{equation}\label{eq:buse-lim}
+    b_\eta(x) = \lim_{s \to \infty} \bigl(d(x, c_\eta(s)) - s\bigr) \qquad (\forall x \in X),
+  \end{equation}
+  and similarly $b_\eta(x) - b_\eta(y) = \lim_{s \to \infty}(d(x, c_{N_\eta(y)}(s)) - s)$ for all $y \in X$. For every unit-speed geodesic line $\gamma$ in $X$ with labels $\zeta = \dot{\gamma}^-$ and $\eta = \dot{\gamma}^+$, every $x, y \in \gamma$, and every $q \in X$,
+  \begin{equation}\label{eq:cal-tri}
+    b_\zeta(x) + b_\eta(x) = b_\zeta(y) + b_\eta(y) \le b_\zeta(q) + b_\eta(q).
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Proposition~\ref{prop:trans} and Lemma~\ref{lem:prelim}(3) show that $\pi|_{\widetilde{W}^{ws}(z)}$ is a local diffeomorphism with uniformly bounded inverse differential and uniform $C^r$ plaque bounds. By the uniform inverse function theorem, there is a fixed radius $r_0 > 0$ such that every $w \in \widetilde{W}^{ws}(z)$ admits a unique local inverse branch of $\pi|_{\widetilde{W}^{ws}(z)}$ on $B(\pi(w), r_0)$. Lifting radially over each $r_0$-ball decomposes the preimage into disjoint homeomorphic sheets, so $\pi : \widetilde{W}^{ws}(z) \to X$ is a covering map. Because $X$ is simply connected and $\widetilde{W}^{ws}(z)$ is connected, $\pi$ is a global $C^\infty$ diffeomorphism. Uniform $C^r$ bounds on $N_\eta$ then follow directly from the plaque and inverse-differential bounds.
+
+(2) Cover a path from $o$ to $x$ by finitely many foliation boxes; this gives joint continuity of $(x, \eta) \mapsto N_\eta(x)$. Finite-chain lifting back to $o$ gives continuity of $z \mapsto z^+$ and $z \mapsto z^- = (\iota z)^+$. On any fiber $S_{F, x}^* X$, the map $\eta \mapsto N_\eta(x)$ is a continuous bijection from compact $D$, hence a homeomorphism. Since $z$ and $\iota z$ are distinct points in the same fiber, $z^+ \neq (\iota z)^+ = z^-$.
+
+(3) Since $\widetilde{W}^{ws}(\eta)$ is Lagrangian ($d\alpha|_{E^s \oplus \R X} = 0$), the $1$-form $p_\eta = N_\eta^*\alpha$ is closed on simply connected $X$. Hence there is a unique smooth function $b_\eta$ with $db_\eta = -p_\eta$ and $b_\eta(o) = 0$. Integrating $-p_\eta$ along fixed paths from $o$ yields joint continuity of $(x, \eta) \mapsto b_\eta(x)$, uniformly on compact subsets of $X$. Along any $C^1$ curve $\sigma : [a, b] \to X$, duality and reversibility give $|p_\eta(\dot{\sigma})| \le F^*(\pm p_\eta) F(\dot{\sigma}) = F(\dot{\sigma})$, so
+\begin{equation}\label{eq:buse-lip}
+  \bigl|b_\eta(\sigma(b)) - b_\eta(\sigma(a))\bigr| = \left|\int_a^b p_\eta(\dot{\sigma}(t))\,dt\right| \le L_F(\sigma).
+\end{equation}
+Thus $b_\eta$ is $1$-Lipschitz. Along an orbit $\sigma(t) = \pi\phi_t(N_\eta(x))$ inside $N_\eta(X)$, the tangent vector $\dot{\sigma}(t)$ is Legendre-dual to $p_\eta(\sigma(t))$. Therefore $p_\eta(\dot{\sigma}(t)) = \alpha(X) = 1$, which yields $b_\eta(\sigma(t)) = b_\eta(x) - t$.
+
+(4) Take any unit-speed geodesic segment $\sigma : [0, T] \to X$ with initial covector $z$ and future label $\eta = z^+$. For any competing $C^1$ curve $\tilde{\sigma}$ with the same endpoints,~\eqref{eq:buse-lip} yields $L_F(\tilde{\sigma}) \ge b_\eta(\sigma(0)) - b_\eta(\sigma(T)) = T = L_F(\sigma)$. Equality forces $p_\eta(\dot{\tilde{\sigma}}) = F(\dot{\tilde{\sigma}})$ everywhere. By strict convexity of $F$, this forces $\dot{\tilde{\sigma}} = F(\dot{\tilde{\sigma}})\,d\pi(X \circ N_\eta(\tilde{\sigma}))$ at every point (including where $\dot{\tilde{\sigma}} = 0$), so $\tilde{\sigma}$ reparametrizes $\sigma$. Because $(X, d)$ is complete, any two points are joined by a minimizer. Combined with Proposition~\ref{prop:trans}, $(v, r) \mapsto \pi\phi_r v$ is a bijective local diffeomorphism from $D \times (0, \infty)$ onto $X \setminus \{o\}$, so $X$ contracts onto $o$ along geodesic rays.
+
+(5) On $N_\eta(X)$ we have $N_\eta^*\alpha = -db_\eta$, so $\ker(\alpha|_{N_\eta(X)}) = \ker(db_\eta)$ has tangent bundle $E^s$. The flow $\phi_t$ gives a diffeomorphism $\{b_\eta = r\} \times \R \xrightarrow{\sim} N_\eta(X)$. Each level set is therefore connected and forms a single strong stable leaf. Now take $x, y$ with $b_\eta(x) = b_\eta(y) = r$ and $d(x, y) \le L$. Let $\sigma : [0, d(x, y)] \to X$ be the minimizing segment from $x$ to $y$, and define $\Gamma(s) = \phi_{b_\eta(\sigma(s)) - r}(N_\eta(\sigma(s)))$ inside $\{b_\eta = r\}$. The time shifts satisfy $|b_\eta(\sigma(s)) - r| \le L$ and $|\partial_s b_\eta(\sigma(s))| \le 1$. Uniform derivative bounds on $N_\eta$ and on $\phi_t$ for $|t| \le L$ bound the intrinsic length of $\Gamma$ by $C(L)$ (and by $C L$ when $L \le 1$). Reversing time yields the same estimate on strong unstable leaves.
+
+(6) Fix $x \in X$ and $s \ge 0$. Since $b_\eta$ is $1$-Lipschitz, $d(x, c_\eta(s)) \ge b_\eta(x) - b_\eta(c_\eta(s)) = b_\eta(x) + s$. For the upper bound, $N_\eta(x)$ and $\phi_{-b_\eta(x)}(\eta)$ lie in $\{b_\eta = b_\eta(x)\}$, so strong stable contraction yields $d(\pi\phi_{s + b_\eta(x)}(N_\eta(x)), c_\eta(s)) \to 0$ as $s \to \infty$. The triangle inequality then gives $d(x, c_\eta(s)) \le s + b_\eta(x) + o(1)$, establishing~\eqref{eq:buse-lim}; replacing $o$ by $y$ gives the difference identity. Next let $\gamma(t)$ be a unit-speed line with labels $(\zeta, \eta)$ and $y = \gamma(0)$. Then $b_\eta(\gamma(t)) = b_\eta(y) - t$ and $b_\zeta(\gamma(t)) = b_\zeta(y) + t$, so $b_\zeta + b_\eta$ is constant along $\gamma$. For any $q \in X$ and $s > 0$, global minimality of $\gamma|_{[-s, s]}$ and the triangle inequality yield
+\[
+  \bigl(d(q, \gamma(s)) - s\bigr) + \bigl(d(q, \gamma(-s)) - s\bigr) \ge d(\gamma(-s), \gamma(s)) - 2s = 0.
+\]
+Sending $s \to \infty$ via~\eqref{eq:buse-lim} (with basepoint $y$ on both rays $\gamma(\pm s)$) gives $(b_\eta(q) - b_\eta(y)) + (b_\zeta(q) - b_\zeta(y)) \ge 0$, which proves~\eqref{eq:cal-tri}.
+\end{proof}
+
+\begin{proposition}[Direct Polar Expansion and Uniform Visibility]\label{prop:vis}
+Let $\Theta_o : X \setminus \{o\} \to D$ send $x$ to the initial unit covector in $D$ of the unique minimizing segment from $o$ to $x$. Measure $\|D\Theta_o(x)\|$ from the Finsler norm $F_x$ on $T_x X$ to the auxiliary Riemannian metric on $D$. There exist constants $C, a, R_0 > 0$ depending only on $(M, F)$ (and the auxiliary metric on $D$) such that:
+\begin{enumerate}
+  \item For every $x \in X$ with $r = d(o, x) \ge R_0$,
+  \begin{equation}\label{eq:polar-exp}
+    \|D\Theta_o(x)\| \le C e^{-a r}.
+  \end{equation}
+  \item Along every unit-speed geodesic ray $c(t) = \pi(\phi_t v)$ ($t \ge 0$), $\lim_{t \to \infty}\Theta_o(c(t)) = v^+$ (and $\lim_{t \to -\infty}\Theta_o(c(t)) = v^-$ on full lines).
+  \item For every $R \ge R_0$ and every geodesic segment or full line $\gamma$ staying outside $B_F(o, R)$, the angular variation of $\Theta_o \circ \gamma$ in $D$ satisfies
+  \begin{equation}\label{eq:vis-sum}
+    \Length_D(\Theta_o \circ \gamma) \le 2C \sum_{j=0}^{\infty} (R + j + 1) e^{-a(R + j)} \xrightarrow{R \to \infty} 0.
+  \end{equation}
+  In particular, for every $\delta > 0$ there exists $R(\delta) < \infty$ such that every geodesic line $\gamma$ with $d_D(\dot{\gamma}^-, \dot{\gamma}^+) \ge \delta$ meets the compact ball $\overline{B_F(o, R(\delta))}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Differentiate the polar map $E(v, r) = \pi(\phi_r v)$ at $(v, r) \in D \times (0, \infty)$ and write $p = \phi_r v$. Split any $w \in T_v D = V_v \cap T_v S \subset \ker\alpha_v$ uniquely as $w = s + u$ with $s \in E_v^s$ and $u \in E_v^u$. Because $E^s \cap V = \{0\}$ on compact $\Sigma$ (Proposition~\ref{prop:trans}), there are uniform constants $c, C_1 > 0$ with $|u| \ge c|w|$ and $|s| \le C_1|w|$. Apply $d\pi \circ D\phi_r$ and use the uniform inverse bound on $d\pi|_{E^u}$. This gives $|d\pi(D\phi_r u)| \ge c' e^{a r}|w|$ and $|d\pi(D\phi_r s)| \le C' e^{-a r}|w|$, so $|d\pi(D\phi_r w)| \ge \tfrac{1}{2} c' e^{a r}|w|$ once $r \ge R_0$. By contact invariance, $d\pi(D\phi_r w)$ lies in $\ker p$, whereas $\partial_r E(v, r) = d\pi(X(p))$ pairs with $p$ to give $1$. No radial component can cancel the angular image. Since the lifted auxiliary metric on $TX$ is uniformly equivalent to $F$, inverting $DE(v, r)$ gives~\eqref{eq:polar-exp} (compare Knieper--Peyerimhoff~\cite[Section~4.2]{KP14}).
+
+(2) For a ray starting at $o$, $\Theta_o(c_\eta(t)) \equiv \eta$. For any ray $c(t) = \pi(\phi_t v)$ with $\eta = v^+$, Proposition~\ref{prop:busemann}(5)--(6) shows that $d(c(t), c_\eta(t - b_\eta(\pi v))) \to 0$ as $t \to \infty$, while $d(o, c(t)) \to \infty$. Integrating~\eqref{eq:polar-exp} along the short minimizing segment joining those two points yields $d_D(\Theta_o(c(t)), \eta) \to 0$. Time reversal gives the limit as $t \to -\infty$.
+
+(3) Let $\gamma : I \to X$ be unit-speed ($F(\dot{\gamma}) \equiv 1$) and stay outside $B_F(o, R)$ with $R \ge R_0$. For each integer $j \ge 0$, set $I_j = \{t \in I : d(o, \gamma(t)) \in [R + j, R + j + 1)\}$. For any $t_1, t_2 \in I_j$, global minimality (Proposition~\ref{prop:busemann}(4)) and reversibility give $|t_2 - t_1| = d(\gamma(t_1), \gamma(t_2)) \le d(\gamma(t_1), o) + d(o, \gamma(t_2)) < 2(R + j + 1)$. Hence $I_j$ has $1$-dimensional measure at most $2(R + j + 1)$. Integrating $\|D\Theta_o(\gamma(t))[\dot{\gamma}(t)]\| \le C e^{-a d(o, \gamma(t))}$ across $I = \bigsqcup_{j \ge 0} I_j$ gives~\eqref{eq:vis-sum}, and combining~(2) with~(3) supplies $R(\delta)$.
+\end{proof}
+
+\begin{theorem}[Global Endpoint Homeomorphism]\label{thm:endpoint}
+For every closed connected smooth strongly convex reversible Anosov Finsler manifold $(M, F)$ of dimension $n \ge 3$, the endpoint map
+\begin{equation}\label{eq:endpoint}
+  \mathcal{E} : S \longrightarrow \bigl((D \times D) \setminus \Delta\bigr) \times \R, \qquad \mathcal{E}(v) := \bigl(v^-, v^+, b_{v^+}(\pi v)\bigr),
+\end{equation}
+is a homeomorphism. Every ordered pair $(\zeta, \eta) \in (D \times D) \setminus \Delta$ is joined by a unit-speed geodesic line, unique up to time translation, varying continuously once the future Busemann height at time zero is fixed.
+\end{theorem}
+
+\begin{proof}
+Fix $\eta \in D$ and $r \in \R$, and let $A = \{N_\eta(x) : b_\eta(x) = r\}$ be the strong stable leaf. By Proposition~\ref{prop:busemann}(2) and~(5), $A$ is connected, embedded as a closed smooth submanifold of $S$, and $P_- : A \to D \setminus \{\eta\}$, $v \mapsto v^-$, is continuous. Both $A$ (tangent to $E^s$) and $D = S_{F, o}^* X$ (tangent to $V \cap TS$, transverse to $E^{cu}$ by Proposition~\ref{prop:trans}) are smooth $m$-dimensional transversals to $\widetilde{W}^{wu}$; by uniqueness of intersection of each weak unstable leaf with $D$, $P_-$ is locally weak unstable holonomy along a compact leaf path from $A$ to $D$ composed with $\iota$, hence a local homeomorphism.
+
+To check properness of $P_-$, let $K \subset D \setminus \{\eta\}$ be compact, so $\delta := \inf_{\zeta \in K} d_D(\zeta, \eta) > 0$. For each $v \in P_-^{-1}(K)$, Proposition~\ref{prop:vis}(3) gives $t_v \in \R$ with $y_v := \pi(\phi_{t_v} v) \in \overline{B_F(o, R(\delta))}$. Since $b_\eta$ is $1$-Lipschitz and $b_\eta(o) = 0$, $|b_\eta(y_v)| \le R(\delta)$. Because $b_\eta(\pi\phi_{t_v} v) = r - t_v$, we get $|t_v| \le |r| + R(\delta)$, so $v = \phi_{-t_v}(\phi_{t_v} v)$ stays inside the compact set $\phi_{[-|r|-R(\delta),\, |r|+R(\delta)]}(\pi^{-1}(\overline{B_F(o, R(\delta))})) \cap A$.
+
+Being nonempty, proper, and a local homeomorphism, $P_- : A \to D \setminus \{\eta\}$ is a covering map onto $D \setminus \{\eta\} \cong \R^{n-1}$. Since $D \setminus \{\eta\} \cong \R^{n-1}$ is simply connected and $A$ is connected, $P_-$ is a homeomorphism. Hence $\mathcal{E}$ is a continuous bijection; the same compactness bound shows $\mathcal{E}^{-1}(K \times [r_1, r_2])$ is compact for any compact $K \subset (D \times D) \setminus \Delta$ and $[r_1, r_2] \subset \R$, so $\mathcal{E}$ is proper and therefore a homeomorphism.
+\end{proof}
+
+\section{Smoothness of the Anosov Splitting}\label{sec:smooth}
+
+We now prove global $C^\infty$ regularity of $E^s$ and $E^u$ under entropy equality by combining Sections~\ref{sec:prelim}--\ref{sec:endpoints} with the intermediate formal-algebra, normal-form, and quantitative realization machinery of OpenAI~\cite[Sections~3--8]{Ope26}. Table~\ref{tab:trace} in Appendix~\ref{app:trace} maps each curvature-dependent input in~\cite{Ope26} to its exact Anosov-only replacement established here.
+
+\begin{theorem}[Smoothness of the Strong Anosov Splitting]\label{thm:smooth}
+Let $(M, F)$ be a closed connected smooth strongly convex reversible Finsler manifold of dimension $n \ge 3$ with Anosov unit-speed geodesic flow $\phi_t$ on $\Sigma = S_F^* M$. If $h_{m_L}(\phi_1) = h_{\mathrm{top}}(\phi_1)$, then $E^s$ and $E^u$ are $C^\infty$ subbundles of $T\Sigma$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:prelim}(1), we may pass to the connected orientation double cover of $M$ without changing hypotheses or conclusion; smoothness of the lifted splitting descends to $\Sigma$. Fix an ergodic time map $f = \phi_T$ ($T > 0$ arbitrarily large as needed) from Lemma~\ref{lem:prelim}(2). We verify each of the four stages of~\cite[Sections~3--8]{Ope26}.
+
+\emph{Stage 1: Contracting plaque jets, formal affine fields, and Cartan--Guillemin dichotomy (\cite[Sections~3--6]{Ope26}).}
+Proposition~\ref{prop:conormal} supplies the continuous horizontal conormal $m$-forms $u, w$ on $\Sigma$ obeying~\eqref{eq:uw} with $h > 0$, flip relation $w = \iota^* u$, uniform weak-leaf jet regularity, and flow-box height factors $u = e^{-h\tau} u(p)$, $w = e^{h\tau} w(p)$ where $\alpha = d\tau + \theta(p)$ and $d\theta$ is symplectic. Together with the uniform smooth plaque bounds and exponential decay of Lemma~\ref{lem:prelim}(3), and the absolute continuity and ergodicity of Lemma~\ref{lem:prelim}(2) (refining regular sets by conditional full measure on almost every local plaque in a countable atlas of foliation boxes, then intersecting over countable refinements, transported boxes, and integer iterates as in~\cite[Section~2.1]{Ope26}), all inputs of~\cite[Sections~3--6]{Ope26} hold:
+\begin{itemize}
+  \item In~\cite[Section~3]{Ope26}, on any transverse section at $v$, the two projected central plaques are transverse smooth Lagrangians for $d\theta$, and the section height can be normalized to vanish on both plaques via $c(x, y) = c(x, 0) + c(0, y) - c(0, 0)$. The background logarithms in~\cite[(3.1)]{Ope26} are smooth along each axis via $u \wedge w = c_*(d\alpha)^m$. For a symplectic section map $(A, B)$ preserving the stable axis, $D_x B(x, 0) = 0$ and $D_y B(x, 0) = (D_x A(x, 0))^{-T}$, giving~\cite[(3.3)--(3.4)]{Ope26} verbatim. Hence~\cite[Lemma~3.1, Lemmas~3.3--3.6, and Corollary~3.7]{Ope26} hold on $\Sigma$ (in~\cite[Lemma~3.6]{Ope26}, the forward normal-coordinate map is polynomial and its inverse is real-analytic only in the hidden jet variables, needing no analyticity of $F$).
+  \item In~\cite[Section~4]{Ope26}, Zariski-closure recentering, pure-weight extraction, constant wedge pairing, inverse-graph contraction~\cite[Lemma~4.10]{Ope26} (driven solely by~\cite[(3.3)]{Ope26} and a contracting stable block), and disintegration tests~\cite[Lemmas~4.2--4.14 and Proposition~4.7]{Ope26} use only the preceding tower, uniform plaque bounds, recurrence, absolute continuity, and smooth flip-paired charts ($\iota$ exchanges axes, pulls $\alpha$ to $-\alpha$, and exchanges $u$ and $w$). Thus~\cite[Theorem~4.1]{Ope26} yields the two coherent formal affine fields on a conull regular set, with smooth holonomic representatives along typical axes.
+  \item In~\cite[Section~5]{Ope26}, the contact lift~\cite[(5.1)--(5.4)]{Ope26}, signed grading~\cite[Lemma~5.1 and Proposition~5.2]{Ope26}, trace identity with constant $-h \neq 0$~\cite[Lemma~5.3 and~(5.12)]{Ope26}, and intrinsic transport along whole typical axes~\cite[Lemma~5.4 and Propositions~5.5--5.8]{Ope26} depend only on the strict contact structure, $h > 0$, smooth whole-axis jets, and ergodicity.
+  \item In~\cite[Section~6]{Ope26}, the algebraic coisotropic reduction and isotypic-component argument through~\cite[Lemma~6.10]{Ope26} follow algebraically from items~(i)--(iv) on~\cite[p.~34]{Ope26}. In~\cite[Proposition~6.11, p.~42]{Ope26}, the volume-preserving flip $\iota$ preserves the intrinsic plane $P'$ and exchanges its stable and unstable center-value parts $P^s = P' \cap E^s$ and $P^u = P' \cap E^u$; because their ranks are almost everywhere constant by ergodicity and sum to $\rank P' > 0$ in the infinite-dimensional case, $P^s$ and $P^u$ have positive equal rank. Thus~\cite[Theorem~6.12]{Ope26} holds on a conull set with smooth holonomic extensions along typical axes: either (infinite-dimensional alternative) there exist coherent formal subbundles with nonzero center values $P^s \subset E^s$ and $P^u \subset E^u$ (joined by the flat formal partial affine connection of~\cite[Lemmas~7.1--7.2]{Ope26}), or (finite-dimensional alternative) there exist coherent formal dilation-invariant plane fields with center values $E^s$ and $E^u$.
+\end{itemize}
+
+\emph{Stage 2: Elimination of the infinite-dimensional alternative (replacing~\cite[Sections~7.1--7.6]{Ope26}).}
+Lift to $S = S_F^* X$ and equip $S$ with the lift of a fixed smooth Riemannian metric on $\Sigma$. We use this auxiliary phase-space metric for every displacement exponential, logarithm, orthogonal projection, and intrinsic leaf distance in~\cite[Sections~7.2--7.5]{Ope26}. It is complete, has uniform positive injectivity radius and uniform fixed-order chart bounds, and never differentiates a Finsler exponential at the zero vector.
+
+Assume for contradiction that the infinite-dimensional alternative of~\cite[Theorem~6.12]{Ope26} occurs. By~\cite[Lemmas~7.1--7.4 and Proposition~7.5]{Ope26}, the flat formal connection on the characteristic distribution produces a complete affine ray $a(t) \subset \widetilde{W}^s(v)$ ($t \ge 0$, $a(0) = v$) on a typical strong stable leaf, proper in the intrinsic topology of $\widetilde{W}^s(v)$. Lifted foliation boxes and Lemma~\ref{lem:prelim}(2) establish~\cite[Lemmas~7.6--7.9]{Ope26} from recurrence downstairs in $\Sigma$. Next,~\cite[Lemma~7.10, Propositions~7.11--7.12, Lemma~7.13, and Proposition~7.14]{Ope26} rely solely on smooth phase-space charts, uniform hyperbolicity, and formal parallelism identities. Pick a small nonzero vector $V(0) \in P_v^u$ and parallel-transport it along each finite segment of $a(t)$ (no global bound on $V(t)$ as $t \to \infty$ is needed). This yields a smooth curve $z(t) = F_{a(t)}(V(t))$ ($t \ge 0$) in $S$ satisfying
+\begin{equation}\label{eq:zcurve}
+  z(0) \neq v \qquad \text{and} \qquad z(t) \in \widetilde{W}^u(a(t)) \cap \widetilde{W}^s(z(0)) \quad (\forall t \ge 0).
+\end{equation}
+
+We replace~\cite[Section~7.6]{Ope26} (where~\cite[Proposition~7.15, p.~55]{Ope26} used convexity of $b_\eta + b_{\zeta_t}$) by Section~\ref{sec:endpoints}. Set $\eta = v^+$, $\eta' = z(0)^+$, and $\zeta_t = a(t)^-$. Since $z(0) \in \widetilde{W}^u(v) \setminus \{v\}$ shares the past label and past Busemann height of $v$, Theorem~\ref{thm:endpoint} forces $\eta' \neq \eta$. Because the closed embedded level $\widetilde{W}^s(v)$ carries the intrinsic topology and $P_- : \widetilde{W}^s(v) \xrightarrow{\sim} D \setminus \{\eta\}$ is a homeomorphism (Theorem~\ref{thm:endpoint}), properness of $a(t)$ forces $\zeta_t \to \eta$ in $D$ as $t \to \infty$. Applying the calibrated triangle inequality~\eqref{eq:cal-tri} at $y = \pi(a(t))$ and $q = c_\eta(R)$ (for arbitrary $R > 0$) gives
+\[
+  b_\eta(\pi a(t)) + b_{\zeta_t}(\pi a(t)) \le b_\eta(c_\eta(R)) + b_{\zeta_t}(c_\eta(R)).
+\]
+As $t \to \infty$, $\zeta_t \to \eta$ and joint continuity (Proposition~\ref{prop:busemann}(3)) send the right-hand side to $2 b_\eta(c_\eta(R)) = -2R$, while $b_\eta(\pi a(t)) = b_\eta(\pi v)$ stays constant. Because $R > 0$ is arbitrary,
+\begin{equation}\label{eq:b-inf}
+  \lim_{t \to \infty} b_{\zeta_t}(\pi a(t)) = -\infty.
+\end{equation}
+On the other hand,~\eqref{eq:zcurve} gives $z(t)^- = a(t)^- = \zeta_t$, $z(t)^+ = z(0)^+ = \eta'$, and constant future height $b_{\eta'}(\pi z(t)) = b_{\eta'}(\pi z(0))$. Since $(\zeta_t, \eta') \to (\eta, \eta') \in (D \times D) \setminus \Delta$, Theorem~\ref{thm:endpoint} implies that $z(t)$ converges in $S$ as $t \to \infty$, keeping $b_{\zeta_t}(\pi z(t))$ bounded. Yet $z(t) \in \widetilde{W}^u(a(t))$ forces $b_{\zeta_t}(\pi z(t)) = b_{\zeta_t}(\pi a(t))$, contradicting~\eqref{eq:b-inf}. Thus the infinite-dimensional alternative cannot occur.
+
+\emph{Stage 3: Covector angular coordinates and axis propagation (replacing~\cite[Sections~8.1--8.3]{Ope26}).}
+The finite-dimensional alternative of~\cite[Theorem~6.12]{Ope26} holds. As in~\cite[Lemma~8.1]{Ope26}, dilation invariance forces formal tangency of the positive formal plane field to the central unstable plaque, expressing every finite actual weak unstable graph jet smoothly and holonomically along each entire typical strong (and hence weak) stable leaf. Fix one such strong stable leaf $A_{\mathrm{all}}$ with future label $\eta$, shift $b_\eta$ by a constant so $A_{\mathrm{all}} = \{b_\eta = 0\}$, pick a smooth patch $A \subset A_{\mathrm{all}}$ with coordinates $q_A : A \to \R^m$, and set $B = \{\phi_s a : a \in A,\; s \in \R\}$. On $U = \{v \in S : v^- \in P_-(A)\}$, define the continuous, flow-invariant, weak-unstable-constant label $q(v) := q_A(a(v))$, where $a(v) \in A$ is the unique point with $a(v)^- = v^-$ (Theorem~\ref{thm:endpoint}). Formal inversion of the plaque-jet parametrization along $B$~\cite[Lemma~8.2]{Ope26} produces holonomic, flow-equivariant ambient formal jets for $q_0 = q|_B$ along $B$.
+
+To replace the Riemannian Jacobi-coordinate construction of~\cite[Section~8.2]{Ope26} (including Riccati positivity $U(v) + U(-v) > 0$ on~\cite[p.~58]{Ope26}), introduce covector angular coordinates near the fixed smooth graph $N_\eta(x) = (x, p_\eta(x))$:
+\begin{equation}\label{eq:cov-ang}
+  \rho(x, p) := N_\eta(x), \qquad t(x, p) := \bigl(p - p_\eta(x)\bigr)\big|_{\ker p_\eta(x)} \in \bigl(\ker p_\eta(x)\bigr)^*.
+\end{equation}
+At $p = p_\eta(x)$, the fiber differential of $p \mapsto t(x, p)$ on $T_{p_\eta(x)} S_{F, x}^* X$ is invertible because the annihilator of $\ker p_\eta(x)$ is the radial line $\R p_\eta(x)$, which is transverse to the strictly convex dual sphere $S_{F, x}^* X$. Combined with the uniform smooth bounds on $N_\eta$ (Proposition~\ref{prop:busemann}(1)), this defines uniformly smooth coordinates in uniformly bounded local bundle frames near $N_\eta(X)$ without differentiating in $\eta$. At $t = 0$, $\ker(Dt) = T(N_\eta(X)) = E^s \oplus \R X$. Since $d(b_\eta \circ \pi) = -\alpha$ on $N_\eta(X)$ and $\alpha(X) = 1$, cutting a weak unstable plaque through $N_\eta(x)$ with $\{b_\eta = r\}$ leaves tangent space $E^u$, on which $Dt$ is uniformly invertible by $TS = E^u \oplus (E^s \oplus \R X)$. The uniform inverse function theorem and uniform plaque bounds therefore give height-cut weak unstable graphs $s = P_{s_0, r}(t)$ ($s$ spatial coordinates on $\{b_\eta = r\}$) on a uniform radius with uniformly bounded fixed-order $t$-derivatives, replacing~\cite[(8.2)]{Ope26}.
+
+We verify the backward-approach compactness estimates of~\cite[Lemma~8.3]{Ope26}. For any compact $K \Subset U$ and $v \in K$, set $\zeta = v^-$, $\tau(v) := b_\zeta(\pi v) - b_\zeta(\pi a(v))$, and $z(v) := \phi_{\tau(v)} a(v)$. Then $\tau(v)$ is continuous and bounded on $K$, and $v, z(v)$ lie in $\{b_\zeta = b_\zeta(\pi v)\}$ at uniformly bounded base distance, hence at uniformly bounded intrinsic strong unstable distance by Proposition~\ref{prop:busemann}(5). Pulling back by $f^{-k} = \phi_{-kT}$ gives $d_u(f^{-k} v, f^{-k} z(v)) \le C e^{-bk}$, hence $|t(f^{-k} v)| \le C e^{-bk}$ and
+\begin{equation}\label{eq:eps-k}
+  \varepsilon_k(v) := b_\eta\bigl(\pi f^{-k} v\bigr) - b_\eta\bigl(\pi f^{-k} z(v)\bigr) = O(e^{-bk}).
+\end{equation}
+Set $a_k(v) := \phi_{-kT + \tau(v) - \varepsilon_k(v)} a(v) \in B$. By~\eqref{eq:eps-k} and the relation $b_\eta(\pi\phi_s w) = b_\eta(\pi w) - s$, we get $b_\eta(\pi a_k(v)) = b_\eta(\pi f^{-k} z(v)) + \varepsilon_k(v) = b_\eta(\pi f^{-k} v)$. Moreover, $a_k(v)$ lies in the same local weak unstable plaque as $f^{-k} v$, shifted from $f^{-k} z(v)$ by $-\varepsilon_k(v)$, and its forward iterate $f^k a_k(v) = \phi_{\tau(v) - \varepsilon_k(v)} a(v)$ stays in a compact subset of $B$. Along the angular segment from $0$ to $t(f^{-k} v)$ on $s = P_{s_0, r}(t)$, every base point lifts to the strong stable level of $a_k(v)$ at intrinsic distance $O(e^{-bk})$ by our uniform graph bounds. Forward strong stable contraction therefore carries all their $f^k$-images, including $f^k\rho(f^{-k} v)$, into a fixed compact set $K_B \Subset B$. Applying this on a small compact enlargement of $K$ establishes all statements of~\cite[Lemma~8.3]{Ope26}.
+
+Let $q_l \in \Sym^l(\ker p_\eta) \otimes \R^m$ denote the degree-$l$ angular Taylor tensors of the formal label along $B$ (paired canonically with $l$ inputs in $(\ker p_\eta)^*$). In these uniform bundle frames,~\cite[Lemmas~8.4--8.5 and Proposition~8.6]{Ope26} carry over verbatim. Specifically, for any order $j \ge 1$ and compact $K \Subset U$, pick the cutoff $R$ large enough for $j$ and then send $k \to \infty$: the partial sums $p_{k, R}(v) = \sum_{l=0}^R q_l(\rho(f^{-k} v))[t(f^{-k} v)^{\otimes l}]$ converge to $q(v)$ in $C^j(K)$, so $q \in C^\infty(U)$.
+
+\emph{Stage 4: Nondegeneracy and global smoothness (replacing~\cite[Section~8.4]{Ope26}).}
+Fix $x \in X$ and restrict $q$ to $U \cap S_{F, x}^* X$. Both $S_{F, x}^* X$ (Proposition~\ref{prop:trans}) and $A$ are smooth $m$-dimensional transversals to $\widetilde{W}^{wu}$, and $q|_{S_{F, x}^* X}$ is locally weak unstable holonomy to $A$ composed with $q_A$. Near any $w_0 \in U \cap S_{F, x}^* X$, covering a compact holonomy path from $w_0$ to $A$ by finitely many foliation boxes and applying the two-sided bounded-Jacobian weak holonomy estimate of Lemma~\ref{lem:prelim}(2) (from~\cite[Theorem~8.1.26 and Definition~8.1.18]{FH19}, replacing Brin's negative-curvature reference in~\cite[Lemma~8.7]{Ope26}) yields a neighborhood $W_0 \subset U \cap S_{F, x}^* X$ and constants $0 < c \le C < \infty$ with $c \Vol(E) \le \Vol(q(E)) \le C \Vol(E)$ for every measurable $E \subset W_0$. As in~\cite[Theorem~8.8]{Ope26}, a singular differential of $q|_{S_{F, x}^* X}$ at $w_0$ would map a coordinate $r$-ball into volume $o(r^m)$, contradicting the positive lower bound. Thus $dq$ is surjective on $U$, so $\ker dq = E^u \oplus \R X$ by dimension and constancy along weak unstable leaves, and $E^u = (\ker dq) \cap \ker\alpha$ is $C^\infty$ on $U$.
+
+Patches of $A_{\mathrm{all}}$ cover all past labels in $D \setminus \{\eta\}$. Since one weak stable graph has positive codimension while lifted typical points have full local smooth measure, there exists a second typical strong stable leaf with future label $\eta_2 \neq \eta$, covering the omitted label $\eta$. Thus $E^u$ is $C^\infty$ on $S$, the flip $\iota$ gives $E^s = \iota_* E^u \in C^\infty$, and both distributions descend smoothly to $\Sigma$.
+\end{proof}
+
+\section{Exact Strict-Contact Flow Classification (Proof of Theorem~\ref{thm:finsler-rigidity})}\label{sec:classify}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finsler-rigidity}]
+Suppose first that $h_{m_L}(\phi_1) = h_{\mathrm{top}}(\phi_1)$. By Theorem~\ref{thm:smooth}, $E^s$ and $E^u$ are $C^\infty$ subbundles of $T\Sigma$, and $\alpha$ is a smooth contact form on $\Sigma = S_F^* M$. Applying Benoist--Foulon--Labourie~\cite[Theorem~1bis, Section~7.2, p.~43; proved in Section~7.4, p.~46]{BFL92} directly to the closed connected $(2n-1)$-manifold $\Sigma$ (using Theorem~1bis rather than~\cite[Theorem~2]{BFL92}, which assumed negative curvature in Section~7.5.3) produces a triple $(Y, \Gamma_0, c)$ as in~\cite[Section~7.1]{BFL92} such that:
+\begin{enumerate}
+  \item $Y$ is a simply connected rank-one symmetric space of strictly negative curvature (with overall scale fixed in~\cite[Section~7.4.1]{BFL92} so that the model generator has unit speed), whose universal phase space for $n \ge 3$ is $S^* Y$;
+  \item $\Gamma_0 \subset \Isom(Y)$ is discrete and cocompact, and $c \in \Hom(\Gamma_0, \R)$ lies in the open reparametrization domain $\Omega$ of~\cite[Section~7.1.1]{BFL92}, so the graph group $\Gamma := \{(\gamma_0, c(\gamma_0)) : \gamma_0 \in \Gamma_0\} \subset \Isom(Y) \times \R$ acts freely and cocompactly on $S^* Y$ via $(\gamma_0, c(\gamma_0)) \cdot w = \phi_{c(\gamma_0)}^Y((D\gamma_0^{-1})^* w)$;
+  \item there exists a $C^\infty$ diffeomorphism $\Psi : \Sigma \to V_1 := \Gamma \backslash S^* Y$ with $\Psi \circ \phi_t^F = \phi_t^1 \circ \Psi$ for all $t \in \R$.
+\end{enumerate}
+
+We eliminate both torsion in $\Gamma_0$ and the homomorphism $c$ on $M$ itself without passing to a finite cover. Because $n \ge 3$, the fiber $S^{n-1}$ of $\Sigma \to M$ is simply connected, so $\pi_1(\Sigma) \cong \pi_1(M)$, while $\Psi$ induces $\pi_1(\Sigma) \xrightarrow{\sim} \Gamma \xrightarrow{\sim} \Gamma_0$. By Proposition~\ref{prop:busemann}(4), the universal cover $X$ of $M$ is contractible, making $M$ a finite-dimensional classifying space $K(\pi_1(M), 1)$. Thus $\pi_1(M) \cong \Gamma_0$ is torsion-free (a cyclic subgroup $C_p$ of prime order $p$ would yield a finite-dimensional classifying space $X / C_p$, contradicting $H^k(C_p; \F_p) \cong \F_p$ for all $k \ge 0$). Since point stabilizers in $\Isom(Y)$ are compact, discrete torsion-free $\Gamma_0$ acts freely on $Y$, so $M_0 := \Gamma_0 \backslash Y$ is a closed connected negatively curved rank-one locally symmetric Riemannian manifold.
+
+To prove $c \equiv 0$, pick any nontrivial $\gamma_0 \in \Gamma_0$. Because $M_0 = \Gamma_0 \backslash Y$ is closed and strictly negatively curved, $\gamma_0$ has a unique translation axis in $Y$ of length $\ell_Y(\gamma_0) > 0$, traversed forward by $\gamma_0$ and backward by $\gamma_0^{-1}$. Admissibility in~\cite[Section~7.1.1]{BFL92} for both orientations gives $\ell_Y(\gamma_0) + c(\gamma_0) > 0$ and $\ell_Y(\gamma_0) - c(\gamma_0) > 0$, so $|c(\gamma_0)| < \ell_Y(\gamma_0)$. This rules out the negative signed time $-\ell_Y(\gamma_0) + c(\gamma_0) < 0$ and ensures that every periodic orbit of $\phi_t^1$ in $V_1$ representing the conjugacy class of $(\gamma_0, c(\gamma_0))$ (including non-primitive powers) has unique positive period $L := \ell_Y(\gamma_0) + c(\gamma_0)$. Pull this orbit back by $\Psi^{-1}$ to a periodic orbit $\sigma : [0, L] \to \Sigma$ of $\phi_t^F$. Reversibility of $F$ makes the forward-parametrized flipped orbit $\bar{\sigma}(t) := \iota(\sigma(L - t))$ ($t \in [0, L]$) a periodic orbit of $\phi_t^F$ with the same period $L$, projecting to the reversed loop of $\pi(\sigma)$. Since $\pi_* : \pi_1(\Sigma) \xrightarrow{\sim} \pi_1(M)$ is an isomorphism ($n \ge 3$), $\bar{\sigma}$ represents the inverse conjugacy class of $\sigma$ in $\pi_1(\Sigma)$. Pushing $\bar{\sigma}$ forward by $\Psi$ yields a periodic orbit of $\phi_t^1$ in $V_1$ representing $(\gamma_0^{-1}, c(\gamma_0^{-1})) \in \Gamma$, whose unique positive period is $\ell_Y(\gamma_0^{-1}) + c(\gamma_0^{-1}) = \ell_Y(\gamma_0) - c(\gamma_0)$. Equating periods (the periodic-orbit form of the flip cohomology argument in~\cite[Lemma~7.5.2, p.~47]{BFL92}) gives
+\begin{equation}\label{eq:c-zero}
+  \ell_Y(\gamma_0) + c(\gamma_0) = \ell_Y(\gamma_0) - c(\gamma_0), \qquad \text{hence } c(\gamma_0) = 0.
+\end{equation}
+Thus $c \equiv 0$, $V_1 = S_{g_0}^* M_0$, and $\Psi : S_F^* M \to S_{g_0}^* M_0$ is a $C^\infty$ time-preserving conjugacy between $\phi_t^F$ and $\phi_t^{g_0}$.
+
+Because $\Psi$ is a time-preserving conjugacy, $\Psi_* X_F = X_{g_0}$ and $\Psi$ maps $E_F^s, E_F^u$ onto $E_{g_0}^s, E_{g_0}^u$. Since a contact form of a contact Anosov flow is uniquely determined by $\alpha(X) = 1$ and $\ker\alpha = E^s \oplus E^u$, we get $\Psi^*\alpha_{g_0} = \alpha_F$. Therefore $\Psi$ preserves $\alpha \wedge (d\alpha)^{n-1}$ and total contact volume. Writing $\lambda$ for the tautological $1$-form on $T^* M$ (so $\alpha_F = \lambda|_{S_F^* M}$), Stokes's theorem on the unit co-disc bundle $B_F^* M = \{F^* \le 1\}$ gives
+\begin{equation}\label{eq:ht-stokes}
+  \int_{S_F^* M} \alpha_F \wedge (d\alpha_F)^{n-1} = \int_{B_F^* M} (d\lambda)^n = n!\,\omega_n \Vol_{\mathrm{HT}}(M, F),
+\end{equation}
+and the same identity on $(M_0, g_0)$ (where Holmes--Thompson and Riemannian volumes agree) gives $\Vol_{\mathrm{HT}}(M, F) = \Vol(M_0, g_0)$. Moreover, $\Psi$ sends each periodic orbit of $\phi_t^F$ in a free homotopy class $[\gamma]$ of $M$ to a periodic orbit of $\phi_t^{g_0}$ of identical period in $[\Psi_*\gamma]$ of $M_0$, equating their marked length spectra.
+
+Conversely, if there exists a $C^\infty$ time-preserving strict-contact conjugacy $\Psi : (S_F^* M, \alpha_F, \phi_t^F) \to (S_{g_0}^* M_0, \alpha_{g_0}, \phi_t^{g_0})$ to a closed negatively curved rank-one locally symmetric Riemannian manifold $(M_0, g_0)$, then $\Psi$ preserves both topological entropy and $m_L$, and the locally symmetric converse in~\cite[Theorem~1.1]{Ope26} yields $h_{m_L}(\phi_1^F) = h_{m_L}(\phi_1^{g_0}) = h_{\mathrm{top}}(\phi_1^{g_0}) = h_{\mathrm{top}}(\phi_1^F)$.
+\end{proof}
+
+\section{Non-Riemannian Reversible Rigidity Families (Proof of Theorem~\ref{thm:nonisom})}\label{sec:nonisom}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig2_finsler_deformation_thm12.pdf}
+  \caption{Reversible non-Riemannian Finsler deformation $G(x, p) = \chi(x) x_1 p_1^3 / |p|_{g_0^*}^2$ from Theorem~\ref{thm:nonisom}, integrated via the fiberwise ODE~\eqref{eq:fiber-ode}. \textbf{(a)}~Unit cospheres $S_{F_s}^*(0)$ in the $(p_1, p_2)$-plane for $s = 0$ (Euclidean circle) and $s = \pm 0.22$ (strictly convex centrally symmetric non-ellipsoids). \textbf{(b)}~Linear non-quadratic witness $\Lambda((F_s^*)^2) = s + O(s^2)$ (left axis) alongside the $(p_1, p_2)$-slice Blaschke--Santal\'o deficit $1 - |K_s||K_s^\circ|/\pi^2 > 0$ ($\omega_2^2 = \pi^2$, right axis), which confirms strict separation $\Vol_{\mathrm{HT}} < \Vol_{\mathrm{BH}}$ for every $s \neq 0$.}
+  \label{fig:finsler}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:nonisom}]
+Let $(M_0, g_0)$ be a closed connected negatively curved rank-one locally symmetric Riemannian manifold of dimension $n \ge 3$, and set $H_0(x, p) = \tfrac{1}{2}|p|_{g_0^*}^2$ on $T^* M_0 \setminus 0$ with tautological $1$-form $\lambda = p\,dx$. Take any smooth function $G : T^* M_0 \setminus 0 \to \R$ that is odd in $p$ ($G(x, -p) = -G(x, p)$) and positively $1$-homogeneous in $p$ ($G(x, r p) = r G(x, p)$ for $r > 0$). Under $\dot{x} = G_p$, $\dot{p} = -G_x$, writing $\delta_r(x, p) = (x, r p)$ ($r > 0$) for fiber dilation, homogeneity yields $X_G(x, r p) = (G_p(x, p), -r G_x(x, p)) = D\delta_r(X_G(x, p))$. Its projected base velocity and logarithmic radial velocity are bounded on compact $S_{g_0}^* M_0$ and extend by dilation invariance, so its flow $\Phi_s : T^* M_0 \setminus 0 \to T^* M_0 \setminus 0$ is complete for all $s \in \R$ and commutes with positive dilations. Since $\iota^* d\lambda = -d\lambda$ and $\iota^* G = -G$, we have $\iota_* X_G = +X_G$, so $\Phi_s$ commutes with $\iota(x, p) = (x, -p)$. By Euler's identity, $\lambda(X_G) = p \cdot G_p = G$, so Cartan's formula yields
+\begin{equation}\label{eq:exact-symp}
+  \mathcal{L}_{X_G}\lambda = d\bigl(\lambda(X_G)\bigr) + \iota_{X_G} d\lambda = dG - dG = 0, \qquad \text{hence } \Phi_s^*\lambda = \lambda \quad (\forall s \in \R).
+\end{equation}
+
+Set $F_s^*(x, p) := |\Phi_{-s}(x, p)|_{g_0^*}$ and $H_s := \tfrac{1}{2}(F_s^*)^2 = H_0 \circ \Phi_{-s}$. Then $F_s^*$ is smooth on $T^* M_0 \setminus 0$, positive, and positively $1$-homogeneous; it is also even because $\Phi_{-s}$ commutes with $\iota$. Positive definiteness is open in the fiber $C^2$ topology and $S_{g_0}^* M_0$ is compact. For all small $s$, the fiber Hessian $\partial_{pp}^2 H_s$ is therefore uniformly positive definite on $S_{g_0}^* M_0$, and by homogeneity on all of $T^* M_0 \setminus 0$. Via Legendre duality, this defines a smooth strongly convex reversible Finsler metric $F_s$ on $M_0$ with $L_s = \tfrac{1}{2} F_s^2$. By definition $\Phi_s(S_{g_0}^* M_0) = S_{F_s}^* M_0$. By~\eqref{eq:exact-symp}, the restriction $\Phi_s|_{S_{g_0}^* M_0}$ pulls $\alpha_{F_s} = \lambda|_{S_{F_s}^* M_0}$ back to $\alpha_{g_0}$, so it strictly and time-preservingly conjugates the two Reeb geodesic flows (compare~\cite[Appendix~D, Proposition~D.1, pp.~80--85]{AASS23}). Thus $F_s$ is Anosov, satisfies $h_{m_L}(F_s) = h_{\mathrm{top}}(F_s)$, preserves Holmes--Thompson volume, and (by the isotopy $t \mapsto \Phi_{ts}$ on closed orbits) preserves the marked length spectrum of $(M_0, g_0)$.
+
+Fix Riemannian normal coordinates $x = (x_1, \dots, x_n)$ centered at $x_0 = 0 \in M_0$ with $g_0^{ij}(0) = \delta^{ij}$ and $\partial_k g_0^{ij}(0) = 0$, and take a smooth cutoff $\chi$ supported in the chart with $\chi \equiv 1$ near $x = 0$. For any smooth odd $1$-homogeneous function $g_1(p)$ on $\R^n \setminus 0$, put $G(x, p) := \chi(x) x_1 g_1(p)$ (zero outside the chart). Along $\{x = 0\}$, $\dot{x} = G_p(0, p) = 0$, leaving the cotangent fiber at $x = 0$ invariant under $\Phi_s$, and $\Phi_{-s}(0, p)$ solves the fiberwise ODE
+\begin{equation}\label{eq:fiber-ode}
+  \dot{p}_1 = g_1(p), \qquad \dot{p}_i = 0 \quad (i = 2, \dots, n).
+\end{equation}
+At $x = 0$, differentiating $H_s(0, p) = \tfrac{1}{2}|\Phi_{-s}(0, p)|^2$ at $s = 0$ and differentiating the Legendre relation $L_s(0, v) = p(s) \cdot v - H_s(0, p(s))$ at its critical point $p(0) = v$ gives
+\begin{equation}\label{eq:first-var}
+  \left.\partial_s H_s(0, p)\right|_{s=0} = p_1 g_1(p), \qquad \left.\partial_s L_s(0, v)\right|_{s=0} = -v_1 g_1(v).
+\end{equation}
+
+\emph{Explicit single example and non-quadratic linear witness.} Set $g_1(p) = p_1^3 / |p|^2$ (Figure~\ref{fig:finsler}). Then $(F_s^*)^2(0, p) = 2 H_s(0, p) = |p|^2 + 2s p_1^4 / |p|^2 + O(s^2)$. Define the linear functional $\Lambda(u) := u(e_1) + u(e_2) - u((e_1 + e_2)/\sqrt{2}) - u((e_1 - e_2)/\sqrt{2})$ on functions $u$ on $S^{n-1}$. Every quadratic form $Q(p) = \sum a_{ij} p_i p_j$ obeys $\Lambda(Q) = a_{11} + a_{22} - \tfrac{1}{2}(a_{11} + a_{22} + 2a_{12}) - \tfrac{1}{2}(a_{11} + a_{22} - 2a_{12}) = 0$, whereas $\Lambda(2 p_1^4 / |p|^2) = 2 + 0 - \tfrac{1}{2} - \tfrac{1}{2} = 1$. Thus $\Lambda((F_s^*)^2(0, \cdot)) = s + O(s^2) \neq 0$ for small $s \neq 0$, proving that $F_s^*$ is non-quadratic at $x = 0$. Evaluating $C_s = \tfrac{1}{2} D_v^3 L_s$ at $v_0 = (1, 2, 0, \dots, 0)$ via~\eqref{eq:first-var} and $t^4 / (t^2 + 4) = t^2 - 4 + 16 / (t^2 + 4)$ gives
+\begin{equation}\label{eq:cartan-explicit}
+  (C_s)_{111}\bigl(0, (1, 2, 0, \dots, 0)\bigr) = -\frac{s}{2}\left.\frac{d^3}{dt^3}\frac{t^4}{t^2 + 4}\right|_{t=1} + O(s^2) = -\frac{576}{625} s + O(s^2).
+\end{equation}
+
+\emph{Infinite-dimensional family with exact Cartan tensor.} Write $p = (p_1, p') \in \R \times \R^{n-1}$ and fix a compactly supported smooth even function $\kappa : \R \to \R$ equal to $(t - 1)^3$ near $t = 1$ (and hence $-(t + 1)^3$ near $t = -1$). For any $b \in C^\infty_{\mathrm{odd}}(S^{n-2})$, set
+\begin{equation}\label{eq:g1b}
+  g_{1, b}(p) := |p'|\, b\!\left(\frac{p'}{|p'|}\right) \kappa\!\left(\frac{p_1}{|p'|}\right)
+\end{equation}
+for $p' \neq 0$, and extend by $0$ across $\{p' = 0\}$. Because $\kappa$ has compact support, $g_{1, b}$ is smooth on $\R^n \setminus 0$; it is positively $1$-homogeneous, and it is odd because $b$ is odd and $\kappa$ is even. Fix $\omega \in S^{n-2}$. Since $\kappa(u) = (u - 1)^3$ vanishes to order $3$ at $u = 1$, $g_{1, b}(p)$ vanishes to order $3$ in all $n$ variables at $p = (1, \omega)$, so $\Phi_{-s}(0, p) = p + O(|p - (1, \omega)|^3)$ there. In particular, $D_p H_s(0, (1, \omega)) = (1, \omega)$ and $D_p^2 H_s(0, (1, \omega)) = I_n$, matching $H_0$. Along $p = (1 + t, \omega)$ for small $|t|$,~\eqref{eq:fiber-ode} becomes the scalar equation $\dot{t} = b(\omega) t^3$. Solving it gives $(\Phi_{-s}(0, (1 + t, \omega)))_1 = 1 + t + s b(\omega) t^3 + O(t^5)$ as $t \to 0$, so $\partial_{p_1}^3 H_s(0, (1, \omega)) = 6 s b(\omega)$. Now restrict to parameters $(s, b)$ for which $F_s^*$ stays globally strongly convex; this holds whenever $|s| \le 1$ and $b$ lies in a small $C^3$-neighborhood $\mathcal{U}$ of $0$ in $C^\infty_{\mathrm{odd}}(S^{n-2})$, because $\Phi_{-s}$ remains $C^2$-close to the identity on $S_{g_0}^* M_0$. Differentiating $D_v^2 L_s(0, v) = (D_p^2 H_s(0, p))^{-1}$ at $v = D_p H_s(0, (1, \omega)) = (1, \omega)$, where both Hessians equal $I_n$, gives $D_v^3 L_s(0, (1, \omega)) = -D_p^3 H_s(0, (1, \omega))$. Thus
+\begin{equation}\label{eq:cartan-proof}
+  (C_s)_{111}\bigl(0, (1, \omega)\bigr) = \frac{1}{2}\partial_{v_1}^3 L_s\bigl(0, (1, \omega)\bigr) = -3 s b(\omega)
+\end{equation}
+holds for every $\omega \in S^{n-2}$. Taking $s = 1$ on $\mathcal{U}$ produces smooth strongly convex reversible Finsler metrics $F_b := F_1$, and~\eqref{eq:cartan-exact} makes $b \mapsto F_b$ injective. For every $b \neq 0$, $C_b$ is nonzero, so $F_b$ is not isometric to any Riemannian metric by any base diffeomorphism.
+
+\emph{Blaschke--Santal\'o volume characterization.} At each $x \in M$, in dual linear coordinates on $T_x M$ and $T_x^* M$, let $K_x = \{v \in T_x M : F(x, v) \le 1\}$ and $K_x^\circ = \{p \in T_x^* M : F^*(x, p) \le 1\}$ be its symmetric polar body. With $\omega_n$ the Euclidean unit ball volume, the Holmes--Thompson and Busemann--Hausdorff volume densities are $|K_x^\circ| / \omega_n$ and $\omega_n / |K_x|$. By the Blaschke--Santal\'o inequality and its equality case~\cite[Theorem~1, Equation~(3.1), p.~4]{BK14}, $|K_x|\,|K_x^\circ| \le \omega_n^2$ with equality if and only if $K_x$ is an ellipsoid (i.e., $F_x$ is Euclidean). Integrating over $M$ recovers Dur\'an's comparison $\Vol_{\mathrm{HT}}(M, F) \le \Vol_{\mathrm{BH}}(M, F)$~\cite{Dur98}, with equality if and only if $F$ is Riemannian everywhere (by continuity of $x \mapsto |K_x|\,|K_x^\circ|$). Whenever $C_b \neq 0$, non-ellipsoidality persists on a nonempty open subset of $M_0$, giving~\eqref{eq:vol-sep}.
+\end{proof}
+
+\section{Conjugacy-Transported Barycenter Proof of Riemannian Local Symmetry (Proof of Theorem~\ref{thm:riem} and Corollary~\ref{cor:orbifold})}\label{sec:barycenter}
+
+We prove Theorem~\ref{thm:riem} via a conjugacy-transported barycenter argument modeled on Besson--Courtois--Gallot~\cite{BCG95} and incorporating Ruan's Cayley hyperbolic determinant theorem~\cite{Rua24}. Because the strict-contact conjugacy $\Psi$ of Theorem~\ref{thm:finsler-rigidity} transports target Busemann functions directly to the source universal cover, it avoids Patterson--Sullivan limiting sequences and simultaneously identifies $\Psi$ in its exact marking.
+
+\begin{proof}[Proof of Theorem~\ref{thm:riem}]
+Assume first that $(M, g)$ is a closed connected smooth Riemannian manifold of dimension $n \ge 3$ whose geodesic flow is Anosov and satisfies $h_{m_L}(\phi_1) = h_{\mathrm{top}}(\phi_1)$. By Theorem~\ref{thm:finsler-rigidity}, there exist a closed negatively curved rank-one locally symmetric Riemannian manifold $(M_0, g_0)$ and a $C^\infty$ time-preserving strict-contact conjugacy $\Psi : S_g^* M \to S_{g_0}^* M_0$ with $\Psi^*\alpha_{g_0} = \alpha_g$ and $\Vol(M, g) = \Vol(M_0, g_0)$.
+
+Rescale both $g$ and $g_0$ by a common factor $c^2 > 0$ so that the universal cover $(Y, g_0)$ of $(M_0, g_0)$ has maximum sectional curvature $-1$ (treating $\HH^1$ as $\HR^4$ after rescaling). Conjugating $\Psi$ by the fiber dilation $(x, p) \mapsto (x, c p)$ on both unit cotangent bundles preserves $\Psi^*\alpha_{c^2 g_0} = \alpha_{c^2 g}$, unit-speed time-preservation, and volume equality. Let $d \in \{1, 2, 4, 8\}$ be the real dimension of the underlying division algebra ($\R, \mathbb{C}, \mathbb{H}, \mathbb{O}$). Then the positive horosphere principal curvatures in $Y$ are $1$ with multiplicity $n - d$ and $2$ with multiplicity $d - 1$, and the volume entropy of $(Y, g_0)$ is $h_0 = n + d - 2$. Note that $d / h_0 \le 1/2$ for every non-Cayley rank-one space of dimension $n \ge 3$: indeed $1/(n-1) \le 1/2$ for $n \ge 3$, $2/(2m) \le 1/2$ for $m \ge 2$, and $4/(4m+2) \le 2/5$ for $m \ge 2$.
+
+Let $(Z, g)$ be the universal Riemannian cover of $(M, g)$ with deck group $\Gamma = \pi_1(M)$, and let $\rho : \Gamma \xrightarrow{\sim} \Gamma_0 = \pi_1(M_0)$ be the isomorphism induced by $\Psi$. Lift $\Psi$ to a $\rho$-equivariant strict-contact $C^\infty$ conjugacy $\widetilde{\Psi} : S_g^* Z \to S_{g_0}^* Y$ with $\widetilde{\Psi}^*\alpha_Y = \alpha_Z$. Because $\widetilde{\Psi}$ maps weak stable leaves to weak stable leaves, it induces a $\rho$-equivariant boundary homeomorphism $\eta \mapsto \xi(\eta)$ from $D = S_{g, o}^* Z$ onto $\partial_\infty Y$. Fix $o' \in Y$, let $B_\xi : Y \to \R$ be the target Busemann function normalized by $B_\xi(o') = 0$, and for $\xi = \xi(\eta) \in \partial_\infty Y$ and $x \in Z$ set
+\begin{equation}\label{eq:Lxi}
+  L_\xi(x) := B_\xi\bigl(\pi_Y \widetilde{\Psi}(N_\eta(x))\bigr).
+\end{equation}
+On the source graph we have $N_\eta^*\alpha_Z = -db_\eta$, on the target leaf we have $\pi_Y^*(-dB_\xi) = \alpha_Y$, and $\widetilde{\Psi}^*\alpha_Y = \alpha_Z$. Putting these together gives
+\begin{equation}\label{eq:dLxi}
+  dL_\xi(x) = db_\eta(x) \qquad (\forall x \in Z,\; \xi = \xi(\eta) \in \partial_\infty Y).
+\end{equation}
+Thus $L_\xi(x) - b_\eta(x) = L_\xi(o)$ is bounded and continuous in $\xi$. In particular, the family $L_\xi$ satisfies uniform spatial derivative bounds on every compact subset of $Z$.
+
+Let $\nu_y$ ($y \in Y$) be the isotropic visual probability measure on $\partial_\infty Y$ seen from $y$. We verify the visual conformal identity
+\begin{equation}\label{eq:vis-conf}
+  d\nu_y(\xi) = e^{-h_0 B_\xi(y)}\,d\nu_{o'}(\xi).
+\end{equation}
+On $S^* Y$, identify the normal quotient $T(S^* Y) / (E^s \oplus \R X_Y)$ with $E^u$ and give it the $\Isom(Y)$-invariant volume density. This density depends only on the weak stable leaf and ignores flow-time shifts along $\R X_Y$. Since the unstable Jacobi eigenvalues are constant ($1$ with multiplicity $n - d$ and $2$ with multiplicity $d - 1$), pullback by $\phi_t^Y$ scales the density by $e^{h_0 t}$. Isotropy transitivity on each fiber $S_y^* Y$ implies that it restricts on every fiber to the same constant multiple of $\nu_y$. Furthermore, holonomy between local transversals at points $w_1, w_2$ on the same strong stable leaf has Jacobian $1$. To see this, conjugate the normal-quotient holonomy by $\phi_t^Y$: both domain and target densities scale by $e^{h_0 t}$, so the Jacobian is unchanged, while the distance between $\phi_t^Y(w_1)$ and $\phi_t^Y(w_2)$ tends to zero. In uniform homogeneous transverse coordinates the Jacobian therefore converges to $1$ as $t \to \infty$, so it equals $1$. Moving along a weak stable leaf from $S_{o'}^* Y$ to $S_y^* Y$ combines flow for time $-B_\xi(y)$ (scaling by $e^{-h_0 B_\xi(y)}$) with unit-Jacobian strong stable holonomy, which yields~\eqref{eq:vis-conf}.
+
+For each $x \in Z$, define a finite positive Borel measure $\sigma_x$ on $\partial_\infty Y$ with continuous strictly positive density by
+\begin{equation}\label{eq:sigmax}
+  d\sigma_x(\xi) := e^{-h_0 L_\xi(x)}\,d\nu_{o'}(\xi).
+\end{equation}
+We check $\rho$-equivariance $\rho(\gamma)_*\sigma_x = \sigma_{\gamma x}$ for every $\gamma \in \Gamma$. Putting $\gamma_0 = \rho(\gamma)$ and $\xi' = \gamma_0\xi$ (with $\eta' = \gamma\eta$), the Busemann cocycle identity on $Y$ gives $B_{\gamma_0^{-1}\xi'}(y) = B_{\xi'}(\gamma_0 y) - B_{\xi'}(\gamma_0 o')$, so $\rho$-equivariance of $\widetilde{\Psi}$ gives $L_{\gamma_0^{-1}\xi'}(x) + B_{\xi'}(\gamma_0 o') = L_{\xi'}(\gamma x)$. Meanwhile,~\eqref{eq:vis-conf} gives $d((\gamma_0)_*\nu_{o'})(\xi') = d\nu_{\gamma_0 o'}(\xi') = e^{-h_0 B_{\xi'}(\gamma_0 o')}\,d\nu_{o'}(\xi')$. Multiplying by $e^{-h_0 L_{\gamma_0^{-1}\xi'}(x)}$ gives $e^{-h_0 L_{\xi'}(\gamma x)}\,d\nu_{o'}(\xi') = d\sigma_{\gamma x}(\xi')$, proving equivariance.
+
+Define the barycenter map $P : Z \to Y$ by letting $P(x)$ be the unique minimizer of the strictly convex function
+\begin{equation}\label{eq:bary-fn}
+  \mathcal{B}_x(y) := \int_{\partial_\infty Y} B_\xi(y)\,d\sigma_x(\xi) \qquad (y \in Y).
+\end{equation}
+Each $\Hess B_\xi(y)$ is positive semidefinite with a $1$-dimensional radial kernel, and $\sigma_x$ has full support; hence $\Hess\mathcal{B}_x(y) > 0$ everywhere. Next suppose $y_j \to \infty$ converges in the cone compactification to $\xi_0 \in \partial_\infty Y$. For every $\xi \neq \xi_0$, the geodesic rays from $y_j$ to $\xi$ enter a fixed compact ball around $o'$ (Proposition~\ref{prop:vis}(3) on $Y$), so $B_\xi(y_j) / d_Y(o', y_j) \to 1$. Since $\sigma_x(\{\xi_0\}) = 0$ and $|B_\xi(y_j)| \le d_Y(o', y_j)$, dominated convergence yields $\mathcal{B}_x(y_j) / d_Y(o', y_j) \to \sigma_x(\partial_\infty Y) > 0$, so $\mathcal{B}_x$ is proper. Thus the minimizer $P(x)$ exists, is unique, is $C^\infty$ by the implicit function theorem, and is $\rho$-equivariant. It therefore descends to a smooth map $P : M \to M_0$ inducing $\rho : \pi_1(M) \xrightarrow{\sim} \pi_1(M_0)$. Because $M$ and $M_0$ are closed aspherical manifolds, $P$ is a homotopy equivalence. If $M$ and $M_0$ are non-orientable, $\rho$ matches their orientation double covers (each uniquely picked out among connected index-$2$ covers by $H_n(\cdot; \Z) \cong \Z$), so $|\deg(\widetilde{P})| = 1$ and $\Vol(\widetilde{M}, \tilde{g}) = 2\Vol(M, g) = 2\Vol(M_0, g_0) = \Vol(\widetilde{M}_0, \tilde{g}_0)$.
+
+Fix $x \in Z$ and let $\mathbb{E}[\cdot]$ denote expectation under the normalized probability $\bar{\sigma}_x = \sigma_x / \sigma_x(\partial_\infty Y)$. Identifying $T_x Z$ and $T_{P(x)} Y$ with $\R^n$ via orthonormal bases, set $a = db_\eta(x)$ and $b = dB_\xi(P(x))$ (both unit vectors), and define
+\begin{equation}\label{eq:AHCK}
+  A := \mathbb{E}[a a^T], \qquad H := \mathbb{E}[b b^T], \qquad C := \mathbb{E}[b a^T], \qquad K := \mathbb{E}\bigl[\Hess B_\xi(P(x))\bigr].
+\end{equation}
+Here $A, H, K$ are symmetric positive definite (by full support of $\bar{\sigma}_x$, with $\tr A = \tr H = 1$). Differentiating $\int_{\partial_\infty Y} dB_\xi(P(x))\,e^{-h_0 L_\xi(x)}\,d\nu_{o'}(\xi) = 0$ in $x$ via~\eqref{eq:dLxi} yields
+\begin{equation}\label{eq:KDP}
+  K\,DP_x = h_0\,C.
+\end{equation}
+For unit vectors $u, v \in \R^n$, Cauchy--Schwarz gives $|\langle H^{-1/2} C A^{-1/2} v, u\rangle| \le 1$ because it equals $|\mathbb{E}[\langle H^{-1/2} u, b\rangle\langle A^{-1/2} v, a\rangle]|$; hence $H^{-1/2} C A^{-1/2}$ is a contraction with $|\det(H^{-1/2} C A^{-1/2})| \le 1$ (equality forcing orthogonality). Combining this with AM--GM ($\det A \le n^{-n}$, equality iff $A = \tfrac{1}{n} I$) gives
+\begin{equation}\label{eq:jac-bound}
+  \lvert \Jac P(x) \rvert = \frac{h_0^n |\det C|}{\det K} \le \frac{h_0^n \sqrt{\det H \det A}}{\det K} \le \left(\frac{h_0}{\sqrt{n}}\right)^n \frac{\sqrt{\det H}}{\det K} \le 1,
+\end{equation}
+once we establish $\det K \ge (h_0 / \sqrt{n})^n \sqrt{\det H}$ with equality only at $H = \tfrac{1}{n} I$ and $K = \tfrac{h_0}{n} I$:
+\begin{itemize}
+  \item \emph{Case 1: Cayley hyperbolic plane $Y = \HO^2$ ($n = 16$, $d = 8$, $h_0 = 22$).} Since $\bar{\sigma}_x$ lies in the Lebesgue class of $\nu_{o'}$, Ruan~\cite[Proposition~4.1~(10), p.~10, and Corollary~4.9~(52), p.~25]{Rua24} proves $(22/4)^{16}\sqrt{\det H}/\det K \le 1$ with equality iff $H = \tfrac{1}{16} I$. Letting $\widehat{H}$ be the $\bar{\sigma}_x$-average of the orthogonal projections onto the $8$-dimensional Cayley lines spanned by $b$, when $H = \tfrac{1}{16} I$ evaluating~\cite[Lemma~4.2~(P2'), p.~11]{Rua24} on unit vectors of each Cayley line yields $\widehat{H} = \tfrac{1}{2} I$ and $K = I - 2H + \widehat{H} = \tfrac{22}{16} I = \tfrac{h_0}{16} I$.
+  \item \emph{Case 2: $\HR^n$, $\HC^m$, and $\HH^m$ ($d \in \{1, 2, 4\}$, $n \ge 3$, $d/h_0 \le 1/2$).} In an orthonormal frame at $P(x)$, the stable Jacobi equation gives $K = I - H + \sum_{i=1}^{d-1} J_i H J_i^T$ for $d - 1$ orthogonal complex structures $J_i \in O(n)$ (compare~\cite[Section~4.1, (7)--(8), p.~9]{Rua24}). We first prove
+  \begin{equation}\label{eq:simplex-det}
+    \det\!\left(\frac{I - H}{n - 1}\right) \ge n^{-n}\bigl(n^n \det H\bigr)^{1/(n-1)}
+  \end{equation}
+  with equality iff $H = \tfrac{1}{n} I$. Let $\lambda_1, \dots, \lambda_n > 0$ ($\sum \lambda_i = 1$) be the eigenvalues of $H$, and put $F(\lambda) = \sum_{i=1}^n f(\lambda_i)$ with $f(t) = \log(1 - t) - \tfrac{1}{n-1}\log t$. On the compact simplex $\{\lambda_i \ge \varepsilon,\; \sum \lambda_i = 1\}$ ($0 < \varepsilon < \min_i \lambda_i$), let $x = \max_i \lambda_i$ and $y = \min_i \lambda_i$. If $x > y$, then $(n - 1) y \le 1 - x$, and direct algebra yields
+  \[
+    f'(x) - f'(y) = \frac{(x - y)\bigl(1 - x - y - (n - 2) x y\bigr)}{(n - 1) x y (1 - x)(1 - y)} \ge \frac{(x - y)(n - 2)(1 - x)^2}{(n - 1)^2 x y (1 - x)(1 - y)} > 0
+  \]
+  because $n \ge 3$. Moving a small amount of mass from $x$ to $y$ strictly decreases $F(\lambda)$. The unique minimizer is therefore $\lambda_1 = \dots = \lambda_n = 1/n$, which proves~\eqref{eq:simplex-det} along with its equality condition. Next apply concavity of $\log\det$ to the convex combination $K / h_0 = \frac{n-1}{h_0}\frac{I-H}{n-1} + \sum_{i=1}^{d-1} \frac{1}{h_0}(J_i H J_i^T)$, noting that $\det(J_i H J_i^T) = \det H$ and $h_0 - (n - 2) = d$. We obtain
+  \[
+    \det\!\left(\frac{K}{h_0}\right) \ge \left(\det\frac{I - H}{n - 1}\right)^{\frac{n-1}{h_0}} (\det H)^{\frac{d-1}{h_0}} \ge n^{-n}\bigl(n^n \det H\bigr)^{\frac{d}{h_0}} \ge n^{-n}\bigl(n^n \det H\bigr)^{\frac{1}{2}} = n^{-\frac{n}{2}}\sqrt{\det H},
+  \]
+  using $0 < n^n \det H \le 1$ and $d/h_0 \le 1/2$. Equality forces equality in~\eqref{eq:simplex-det}, hence $H = \tfrac{1}{n} I$ and $K = \tfrac{h_0}{n} I$.
+\end{itemize}
+
+Integrating~\eqref{eq:jac-bound} over $M$ (or its orientation double cover $\widetilde{M}$) gives
+\begin{align*}
+  \Vol(M_0, g_0) &= |\deg P|\Vol(M_0, g_0) = \left|\int_M P^*\,d\mathrm{vol}_{g_0}\right| \\
+  &\le \int_M |\Jac P(x)|\,d\mathrm{vol}_g(x) \le \Vol(M, g) = \Vol(M_0, g_0).
+\end{align*}
+By continuity, $|\Jac P(x)| = 1$ everywhere on $M$, so equality holds in every inequality of~\eqref{eq:jac-bound}. At every $x \in Z$ this forces $A = H = \tfrac{1}{n} I$, $K = \tfrac{h_0}{n} I$, and $DP_x = h_0 K^{-1} C = n C = H^{-1/2} C A^{-1/2} \in O(n)$. Hence $P : (M, g) \to (M_0, g_0)$ is a local isometry of degree $\pm 1$. Passing to orientation double covers, $\widetilde{P}$ is a $1$-sheeted Riemannian covering and therefore an isometry; equivariance implies that $P : M \to M_0$ is a global isometry. Thus $(M, g)$ is isometric to $(M_0, g_0)$ and $\nabla_g R_g = 0$. (Homothety alone also follows from~\cite{BCG95} or~\cite[Theorem~4.2(ii), p.~18]{BCG05} together with~\cite{Rua24} and Theorem~\ref{thm:thermo}(1), whereas the conjugacy-transported barycenter argument pins down $\Psi$ in its exact marking as well.)
+
+To establish~\eqref{eq:exact-marking}, note that equality in Cauchy--Schwarz at $x \in Z$ gives $\mathbb{E}[\|b - DP_x a\|^2] = \tr H - 2\tr(DP_x^T C) + \tr(DP_x^T DP_x A) = 1 - \tfrac{2}{n}\tr(I) + 1 = 0$. Therefore $dB_\xi(P(x)) = (DP_x^{-1})^*(db_\eta(x))$ holds for $\bar{\sigma}_x$-almost every $\xi = \xi(\eta)$, and by continuity and full support for every $\eta \in D$. For any $v \in S_g^* Z$, it follows that $\widetilde{\Psi}(v)$ and $P_\#(v) = (P(\pi v), (DP_{\pi v}^{-1})^* v)$ have the same future endpoint in $\partial_\infty Y$. Along $\phi_t^Z v$, equivariance and compactness of $M$ keep $\pi_Y(\widetilde{\Psi}(\phi_t^Z v))$ and $P(\pi_Z(\phi_t^Z v))$ at uniformly bounded distance in $Y$ as $t \to -\infty$. Integrating~\eqref{eq:polar-exp} along the joining segments and applying Proposition~\ref{prop:vis}(2) shows that their past endpoints also agree. Since geodesics in negatively curved $Y$ are determined by their endpoints up to time shift, $\widetilde{\Psi}(v) = \phi_{\tau(v)}^Y(P_\#(v))$ for a continuous function $\tau : S_g^* Z \to \R$. Equivariance pushes $\tau$ down to $S_g^* M$, time-preservation makes $\tau$ flow-invariant, and transitivity (Lemma~\ref{lem:prelim}(2)) forces $\tau \equiv \tau_0$ to be constant. This proves~\eqref{eq:exact-marking}.
+
+Conversely, let $(M, g)$ be a closed connected smooth Riemannian manifold ($n \ge 3$) with Anosov geodesic flow and $\nabla_g R_g = 0$. Because $(Z, g)$ is complete, it is globally symmetric. Absence of conjugate points (Proposition~\ref{prop:trans}) rules out compact symmetric factors, while uniform hyperbolicity excludes Euclidean factors and higher-rank flats (which support bounded parallel normal Jacobi fields). Hence $(Z, g)$ is an irreducible rank-one symmetric space of noncompact type, which has strictly negative curvature, so $h_{m_L}(\phi_1) = h_{\mathrm{top}}(\phi_1)$ by~\cite[Theorem~1.1]{Ope26}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:orbifold}]
+Passing to a further finite cover if needed, we may assume $\Pi : (M, \tilde{g}) \to (O, g)$ is a finite normal smooth Riemannian manifold cover with finite deck group $G$. The lifted geodesic flow $\widetilde{\phi}_t$ on $S_{\tilde{g}}^* M$ is Anosov and preserves $\widetilde{m}_L$. It projects onto the orbifold flow $\phi_t$ via a continuous factor map whose fibers have size at most $|G|$. Let $\tilde{\mu}$ be any invariant probability upstairs projecting to $\mu$ downstairs, and take any finite measurable partition upstairs. Conditioned on the pullback of the downstairs Borel $\sigma$-algebra, each conditional measure sits on at most $|G|$ fiber points, so the conditional entropy of the $k$-step join is at most $\log|G|$. Thus the relative entropy rate vanishes, and the entropy addition formula yields $h_{\tilde{\mu}}(\widetilde{\phi}_1) = h_\mu(\phi_1)$. By the variational principle, $h_{\mathrm{top}}(\widetilde{\phi}_1) \le h_{\mathrm{top}}(\phi_1)$, while factor monotonicity gives the reverse inequality; hence $h_{\mathrm{top}}(\widetilde{\phi}_1) = h_{\mathrm{top}}(\phi_1)$. Applying the same zero-relative-entropy identity to $\widetilde{m}_L$ gives $h_{\widetilde{m}_L}(\widetilde{\phi}_1) = h_{m_L}(\phi_1)$. Therefore $h_{m_L} = h_{\mathrm{top}}$ on $(O, g)$ if and only if $h_{\widetilde{m}_L} = h_{\mathrm{top}}$ on $(M, \tilde{g})$. By Theorem~\ref{thm:riem}, this holds if and only if $\nabla_{\tilde{g}} R_{\tilde{g}} = 0$, meaning that $(O, g)$ is locally symmetric of strictly negative curvature.
+\end{proof}
+
+\section{Volume Entropy, Thermodynamic Rigidity, and Arbitrary-Pressure Closed-Orbit Fluctuations (Proof of Theorem~\ref{thm:thermo})}\label{sec:thermo}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig3_pressure_clt_dichotomy.pdf}
+  \caption{Seven-way thermodynamic and periodic-orbit dichotomy of Theorem~\ref{thm:thermo}. \textbf{(a)}~Real-analytic topological pressure $P(q) = P_{\mathrm{flow}}(-qJ)$: affine $P(q) = (1 - q)h$ ($P'' \equiv 0$, $m_L = \mu_{\mathrm{BM}}$) in the rigid locally symmetric case versus strictly convex ($P'' > 0$ everywhere, $h_{m_L} = -P'(1) < h_{\mathrm{top}} = P(0) = h_{\mathrm{vol}}$) in the non-rigid case. \textbf{(b)}~Windowed closed-orbit unstable log-determinants $T^{-1/2}(A(\gamma) - c_\psi \ell(\gamma))$ in $(T, T + \Delta]$ under any H\"older weight $\psi$: full mass concentrates at $0$ inside width $h\Delta = o(\sqrt{T})$ when rigid ($\sigma_\psi = 0$), whereas non-rigid flows obey a diffusive CLT $\mathcal{N}(0, \sigma_\psi^2)$ (shown for illustrative $\sigma_\psi = 1$) whose mass in every moving $o(\sqrt{T})$ interval vanishes.}
+  \label{fig:pressure}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:thermo}]
+Retain the notation of Sections~\ref{sec:prelim}--\ref{sec:endpoints} for a closed connected smooth strongly convex reversible Anosov Finsler manifold $(M, F)$ ($n \ge 3$). Figure~\ref{fig:pressure} illustrates the thermodynamic and periodic-orbit dichotomy proved below.
+
+\emph{Part 1: Proof of $h_{\mathrm{vol}}(F) = h_{\mathrm{top}}(\phi_1)$ and existence of the volume growth limit.}
+Fix a smooth positive volume $\Vol$ on $M$ lifted to $X$, and an auxiliary lifted Riemannian metric on $S$. Choose $\varepsilon > 0$ smaller than half the covering injectivity radius of $S \to \Sigma$. For each $T > 0$, let $E_T \subset \Sigma$ be a minimal $(T, \varepsilon)$-spanning set of cardinality $N_{\mathrm{span}}(T, \varepsilon)$. Every $x \in B_F(o, T) \setminus \{o\}$ is joined to $o$ by a unique unit-speed minimizing ray $\pi(\phi_t v)$ ($v \in D$, $t = d(o, x) \in (0, T]$). Picking $w \in E_T$ within $\varepsilon$ of the projection of $v$ in the time-$T$ Bowen metric, the unique lift $\tilde{w}$ of $w$ within $\varepsilon$ of $v$ stays within $\varepsilon$ of $\phi_s v$ for all $s \in [0, T]$. Each $w \in E_T$ has at most a uniform number $C_0$ of lifts within $\varepsilon$ of $D$, and $B_F(o, T)$ is covered by base balls of fixed radius $C_1$ centered at $\pi(\phi_k \tilde{w})$ ($k \in \{0, 1, \dots, \lfloor T\rfloor\} \cup \{T\}$). Hence $\Vol(B_F(o, T)) \le C_2 (T + 2) N_{\mathrm{span}}(T, \varepsilon)$, giving
+\begin{equation}\label{eq:hvol-ub}
+  \limsup_{T \to \infty} \frac{1}{T}\log\Vol\bigl(B_F(o, T)\bigr) \le h_{\mathrm{top}}(\phi_1).
+\end{equation}
+
+For the lower bound, consider unique minimizing unit-speed segments between $x, y \in X$ at distance $r = d(x, y) \ge R_0$ ($R_0$ from Proposition~\ref{prop:vis}), and let $v(x, y) \in S_{F, x}^* X$ be the initial covector from $x$ to $y$. We show that for every $\theta \in [0, 1]$, $(x, y) \mapsto \phi_{\theta r(x, y)} v(x, y)$ has uniformly bounded derivative independently of $r \ge R_0$ and $\theta \in [0, 1]$. Fixing $x$ and varying $y$ by $\delta y$ induces a vertical variation $w = D_y v(x, y)[\delta y] \in V_{v(x, y)} \cap TS$ obeying $|w| \le C e^{-a r}|\delta y|$ by~\eqref{eq:polar-exp} (at basepoint $x$), and $|\delta r| \le C|\delta y|$. Write $w = s + u \in E^s \oplus E^u$. At time $r$, $d\pi(D\phi_r u) + d\pi(D\phi_r s) + d\pi(X)\delta r = \delta y$, while $|D\phi_r s| \le C e^{-a r}|w| \le C|\delta y|$. By the uniform inverse bound on $d\pi|_{E^u \oplus \R X}$ (Proposition~\ref{prop:trans}), $|D\phi_r u| \le C|\delta y|$. Hence for every $\theta \in [0, 1]$,
+\begin{equation}\label{eq:mid-deriv}
+\begin{aligned}
+  \bigl|D_y\bigl(\phi_{\theta r} v(x, y)\bigr)[\delta y]\bigr|
+  &= \bigl|D\phi_{\theta r} s + D\phi_{(\theta - 1) r}(D\phi_r u) + \theta X\,\delta r\bigr| \\
+  &\le C\bigl(e^{-a\theta r} + e^{-a(1 - \theta) r} + 1\bigr)|\delta y| \le 3C|\delta y|.
+\end{aligned}
+\end{equation}
+Reversibility gives $\phi_{\theta r} v(x, y) = \iota\phi_{(1 - \theta) r} v(y, x)$. Applying~\eqref{eq:mid-deriv} at $1 - \theta$ therefore yields the same uniform bound when $x$ varies and $y$ is fixed. Now take nearby pairs $(x, y)$ and $(x', y')$ with $d(x, x') \le \delta$, $d(y, y') \le \delta$, and $r = d(x, y) \ge R_0 + 2\delta$. Joining $x$ to $x'$ and $y$ to $y'$ by minimizing segments of length at most $\delta$ and integrating~\eqref{eq:mid-deriv} gives $d_S(\phi_{\theta r} v(x, y), \phi_{\theta r'} v(x', y')) \le C_3\delta$ for every $\theta \in [0, 1]$. Moreover $|r - r'| \le 2\delta$ and $\|X\|$ is bounded on $\Sigma$. Whenever $r, r' \in [T - 2\delta, T + 2\delta]$ with $T \ge R_0 + 4\delta$, setting $\theta = \min(t/r, 1)$ gives $d_S(\phi_t v(x, y), \phi_t v(x', y')) \le C_4\delta$ for all $t \in [0, T]$.
+
+Choose a compact fundamental domain $\mathcal{F} \subset X$ containing $o$, and let $\mathcal{U}$ be any finite open cover of $\Sigma$ with Lebesgue number $2\varepsilon_0 > 0$. Pick $\delta > 0$ so that $2 C_4\delta < \varepsilon_0$. For each integer $m \ge R_0 + 4\delta$, choose maximal $\delta$-separated nets $\mathcal{N}_0 \subset \mathcal{F}$ and $\mathcal{N}_m \subset B_F(o, m + \diam\mathcal{F} + 1)$. Disjoint $\delta/2$-balls centered at $\mathcal{N}_m$ each have volume at least $c_\delta > 0$, so $|\mathcal{N}_0|\cdot|\mathcal{N}_m| \le C_\delta \Vol(B_F(o, m + C'))$. Assign each $v \in \Sigma$ (with $\pi(v)$ lifted into $\mathcal{F}$) to a nearest pair $(x_0, y_0) \in \mathcal{N}_0 \times \mathcal{N}_m$ to $(\pi(v), \pi(\phi_m v))$. Any two vectors $v, v'$ in the same bin satisfy $d(\pi v, \pi v') \le 2\delta$ and $d(\pi\phi_m v, \pi\phi_m v') \le 2\delta$, so $d_S(\phi_k v, \phi_k v') \le 2 C_4\delta < \varepsilon_0$ for all $k \in \{0, 1, \dots, m\}$. Every bin thus lies inside a single set of $\bigvee_{k=0}^m \phi_{-k}\mathcal{U}$, giving $N(\bigvee_{k=0}^m \phi_{-k}\mathcal{U}) \le C_\delta \Vol(B_F(o, m + C'))$. Taking logarithms, dividing by $m$, passing along a $\liminf$ subsequence, and taking the supremum over finite covers $\mathcal{U}$ yields
+\begin{equation}\label{eq:hvol-lb}
+  h_{\mathrm{top}}(\phi_1) \le \liminf_{T \to \infty} \frac{1}{T}\log\Vol\bigl(B_F(o, T)\bigr).
+\end{equation}
+Combining~\eqref{eq:hvol-ub} and~\eqref{eq:hvol-lb} proves Part~(1).
+
+\emph{Part 2: Symbolic transfer, analyticity of pressure, and flow CLT.}
+By Proposition~\ref{prop:conormal}(1) (requiring no orientability of $M$), $m_L = \mu_1$ and $P(1) = P_{\mathrm{flow}}(-J) = 0$. For an arbitrary real H\"older potential $\psi : \Sigma \to \R$, fix a transitive finite-state Markov section coding of $\phi_t$ (\cite[Theorem~6.4.5, p.~317]{FH19} and~\cite[Appendix~III, (III.8)]{PP90}) with positive H\"older roof $r$ bounded away from zero. If the base shift has period $d \ge 1$, pass to one cyclic component and the $d$-step shift with roof $\sum_{j=0}^{d-1} r \circ \sigma^j$, recoded into $d$-blocks so the two-sided shift $(\Sigma_0, \sigma)$ is topologically mixing. The suspension map onto $\Sigma$ is bounded-to-one, H\"older continuous, preserves entropy, and lifts every flow-invariant probability (by lifting and averaging finite-fiber translates), leaving pressure unchanged. Let $U, V$ be the roof integrals of $\psi, J$, which are H\"older on $\Sigma_0$. Keeping the positive two-sided roof $r$ and two-sided shift $(\Sigma_0, \sigma)$ for suspension dynamics and backward averages below, we apply Parry--Pollicott~\cite[Proposition~1.2, p.~14]{PP90} whenever invoking one-sided transfer-operator results: each $W \in \{U, V, r\}$ is cohomologous on $\Sigma_0$ to a one-sided H\"older observable in $F_{\theta^{1/2}}^+$ (altering Birkhoff sums $S_k$ by an $O(1)$ coboundary and leaving pressure, equilibrium measure $m$, Gibbs MGF bounds up to a constant factor, variance, and CLT unchanged).
+
+Put $p(t) := P_{\mathrm{flow}}(\psi + tJ)$ and let $m_t$ be the unique shift equilibrium state of $U + tV - p(t)r$ (with $m = m_0$), whose suspension projects to $\nu_{\psi + tJ}$. By~\cite[Proposition~6.1, p.~92, and Propositions~4.7--4.8, 4.10--4.12, pp.~57--62]{PP90}, $p(t)$ satisfies the real-analytic implicit equation
+\begin{equation}\label{eq:press-imp}
+  P_{\mathrm{shift}}\bigl(U + tV - p(t) r\bigr) = 0,
+\end{equation}
+whose $p$-derivative at every $t \in \R$ is $-m_t(r) < 0$. Hence $p(t)$ is real-analytic on $\R$, with
+\begin{equation}\label{eq:press-deriv}
+  p'(0) = \frac{m(V)}{m(r)} = \nu_\psi(J) =: c_\psi, \qquad p''(0) = \frac{\sigma_{\mathrm{shift}}^2(G)}{m(r)}, \qquad G := V - c_\psi r.
+\end{equation}
+By~\cite[Proposition~4.12, p.~62]{PP90}, $\sigma_{\mathrm{shift}}^2(G) = 0$ iff $G$ is a shift coboundary on $\Sigma_0$. When $G$ is a shift coboundary, every periodic flow orbit $\gamma$ lifts to a periodic shift orbit after finitely many traversals (its period permutes a nonempty finite fiber), forcing $A(\gamma) = c_\psi \ell(\gamma)$ for every closed geodesic $\gamma$. Conversely, if $A(\gamma) = c\,\ell(\gamma)$ for all $\gamma$, Liv\v{s}ic~\cite[Theorem~7.2.1, p.~330]{FH19} yields $J = c + Xf$, so $p(t) = P_{\mathrm{flow}}(\psi) + c t$ and $p''(0) = 0$.
+
+Now assume $p''(0) > 0$, so $\sigma_{\mathrm{shift}}^2(G) > 0$. For $W \in \{G, r - m(r)\}$, passing to a cohomologous one-sided observable via~\cite[Proposition~1.2, p.~14]{PP90} and comparing Gibbs cylinder bounds for $U - p(0)r$ and $U - p(0)r + sW$ via analyticity of the isolated simple eigenvalue of the Ruelle transfer operator~\cite[Chapters~2--4]{PP90} yields constants $C, s_0 > 0$ such that
+\begin{equation}\label{eq:mgf}
+  m\bigl(\exp(s S_j W)\bigr) \le C \exp(C j s^2) \qquad (\forall j \ge 1,\; |s| \le s_0),
+\end{equation}
+so $m(|S_j W| \ge u) \le C \exp(-c_1 \min(u^2/j, u))$ for every $u > 0$. Under the suspended probability $\widetilde{\nu}_\psi$ projecting onto $\nu_\psi$, a point $(x, u)$ with $0 \le u < r(x)$ has base $x$ distributed with bounded density $r / m(r)$ relative to $m$. Moreover, $\int_0^T (J \circ \phi_s - c_\psi)\,ds = S_{N_T} G + O(1)$, where $N_T := \max\{j \ge 0 : S_j r(x) \le T + u\}$. Set $k := \lfloor T / m(r)\rfloor$ and $j_\pm := k \pm \lceil T^{3/4}\rceil$. On the event $\{|N_T - k| > \lceil T^{3/4}\rceil\}$, either $S_{j_+} r \le T + \|r\|_\infty$ or $S_{j_-} r > T$. For large $T$, this forces $|S_{j_\pm}(r - m(r))| \ge \tfrac{1}{2} m(r) T^{3/4}$, an event of probability $O(\exp(-c_2\sqrt{T}))$ by~\eqref{eq:mgf}. On the complementary event $\{|N_T - k| \le \lceil T^{3/4}\rceil\}$, use $\sigma$-invariance of $m$,~\eqref{eq:mgf}, and a union bound over increments of length at most $\lceil T^{3/4}\rceil$ from $k$: the probability that $\max_{|j - k| \le \lceil T^{3/4}\rceil} |S_j G - S_k G| > T^{7/16}$ is at most $C T \exp(-c_3 T^{1/8})$. Applying the deterministic $O(T)$ bound on these exponentially rare events shows that $T^{-1/2}(S_{N_T} G - S_k G) \to 0$ in $L^2(\widetilde{\nu}_\psi)$.
+
+By~\cite[Theorem~4.13, p.~65]{PP90}, $k^{-1/2} S_k G \Rightarrow \mathcal{N}(0, \sigma_{\mathrm{shift}}^2(G))$ under $m$. Take any bounded Lipschitz test function $\Phi$. Shifting by a fixed integer changes $k^{-1/2} S_k G$ by $O(k^{-1/2})$, so we may replace $r / m(r)$ with its $L$-step backward Ces\`aro average $\tfrac{1}{L}\sum_{j=0}^{L-1} (r/m(r)) \circ \sigma^{-j}$ on the two-sided shift at error $O_L(k^{-1/2})$. By ergodicity, these averages converge to $1$ in $L^1(m)$, so $k^{-1/2} S_k G$ keeps the same Gaussian limit under $(r/m(r))\,dm$. Multiplying by $\sqrt{k/T} \to m(r)^{-1/2}$ yields $T^{-1/2}\int_0^T (J \circ \phi_s - c_\psi)\,ds \Rightarrow \mathcal{N}(0, p''(0))$ under $\nu_\psi$; uniform integrability from~\eqref{eq:mgf} gives second-moment convergence as well.
+
+\emph{Part 3: Weighted prime-orbit CLT (constant-shift reduction to~\cite{DMR23}) and sub-diffusive concentration.}
+Assume conditions~(i)--(v) fail, so $J$ is not cohomologous to a constant, and fix any real H\"older weight $\psi : \Sigma \to \R$ and $\Delta > 0$. Since $\ker\alpha = E^s \oplus E^u$ is contact, $E^s$ and $E^u$ are not jointly integrable, and by Part~2 the centered observable $\varphi := J - c_\psi$ has $\sigma_\psi^2 = p''(0) > 0$.
+
+\emph{Case A: $P_{\mathrm{flow}}(\psi) > 0$.} By Dilsavor--Marshall Reber~\cite[Theorem~3.4, p.~6; proved in Section~4, pp.~9--14]{DMR23} (extending Cantrell--Sharp~\cite{CS21}), $T^{-1/2}(A(\gamma) - c_\psi \ell(\gamma))$ under $\mu_{T, \Delta, \psi}$ on $\mathcal{P}(T, \Delta)$ converges in distribution to $\mathcal{N}(0, \sigma_\psi^2)$. By~\cite[Lemma~3.2, p.~6, and Proposition~4.2, p.~9]{DMR23}, the total $\psi$-weight of non-prime orbits in $(T, T + \Delta]$ is exponentially negligible ($\mu_{T, \Delta, \psi}(\mathcal{P}(T, \Delta) \setminus \mathcal{P}^*(T, \Delta)) \to 0$ exponentially fast), so $\mu_{T, \Delta, \psi}^*$ has vanishing total-variation distance from $\mu_{T, \Delta, \psi}$ and shares the limit $\mathcal{N}(0, \sigma_\psi^2)$.
+
+\emph{Case B: Constant-shift reduction for $P_{\mathrm{flow}}(\psi) \le 0$.} Pick $C > 0$ with $P_{\mathrm{flow}}(\psi + C) = P_{\mathrm{flow}}(\psi) + C > 0$. Adding $C$ preserves $\nu_\psi$, $c_\psi$, and $\sigma_\psi^2$. For any integer $k \ge 1$, split $(T, T + \Delta]$ into $k$ disjoint subwindows $I_i = (T_i, T_i + \Delta/k]$ with $T_i = T + (i - 1)\Delta/k$ ($1 \le i \le k$). By~\cite[Proposition~4.2, p.~9]{DMR23} applied to $\psi + C$ on each width-$\Delta/k$ subwindow, every $\mathcal{P}^*(T_i, \Delta/k)$ is nonempty for large $T$. On each $I_i$, the unnormalized weights $\exp(\int_\gamma (\psi + C)) = e^{C\ell(\gamma)}\exp(\int_\gamma \psi)$ differ from $e^{C T_i}\exp(\int_\gamma \psi)$ by a factor in $(1, e^{C\Delta/k}]$, so the Radon--Nikodym ratio between $\mu_{T_i, \Delta/k, \psi}^*$ and $\mu_{T_i, \Delta/k, \psi+C}^*$ lies in $[e^{-C\Delta/k}, e^{C\Delta/k}]$. For any $x \in \R$, put $E_T(x) = \{\gamma : T^{-1/2}(A(\gamma) - c_\psi \ell(\gamma)) \le x\}$. Since $T_i / T \to 1$, Case~A for $\psi + C$ gives $\mu_{T_i, \Delta/k, \psi+C}^*(E_T(x)) \to \Phi(x/\sigma_\psi)$ ($\Phi$ the standard normal CDF). Because $\mu_{T, \Delta, \psi}^*(E_T(x))$ is a convex combination of the subwindow probabilities $\mu_{T_i, \Delta/k, \psi}^*(E_T(x))$,
+\[
+  e^{-C\Delta/k}\Phi(x/\sigma_\psi) \le \liminf_{T \to \infty}\mu_{T, \Delta, \psi}^*(E_T(x)) \le \limsup_{T \to \infty}\mu_{T, \Delta, \psi}^*(E_T(x)) \le e^{C\Delta/k}\Phi(x/\sigma_\psi).
+\]
+Letting $k \to \infty$ yields $\mu_{T, \Delta, \psi}^*(E_T(x)) \to \Phi(x/\sigma_\psi)$ for every $x \in \R$. On $(T, T + \Delta]$, the Radon--Nikodym ratio lies in $[e^{-C\Delta}, e^{C\Delta}]$, which transfers exponential negligibility of non-prime orbits from $\psi + C$ to $\psi$ and gives the same CLT on $\mathcal{P}(T, \Delta)$. For closed windows $[T, T + \Delta]$, compare $(T - \delta, T]$ against $(T, T + \Delta]$ via~\cite[Proposition~4.2, p.~9]{DMR23} for $\psi + C$ and let $\delta \downarrow 0$; the boundary mass at $\ell(\gamma) = T$ vanishes.
+
+Because $\Phi(\cdot / \sigma_\psi)$ is continuous, convergence in distribution is uniform on $\R$. Replacing $c_\psi \ell(\gamma)$ with $c_\psi T$ on $(T, T + \Delta]$ shifts $A(\gamma)$ by at most $|c_\psi|\Delta = o(\sqrt{T})$. Hence for every $r(T) \ge 0$ with $r(T)/\sqrt{T} \to 0$,
+\[
+  \sup_{a \in \R} \mu_{T, \Delta, \psi}^*\bigl(\{\gamma \in \mathcal{P}^*(T, \Delta) : |A(\gamma) - a| \le r(T)\}\bigr) \longrightarrow 0 \qquad (T \to \infty).
+\]
+This proves~\eqref{eq:subdiff-zero}.
+
+\emph{Part 4: Completion of the seven-way equivalence and non-rigid dichotomy.}
+Equivalences (i) $\iff$ (ii), (i) $\iff$ (iii), and (i) $\iff$ (vii) come directly from Part~1, uniqueness of $\mu_{\mathrm{BM}}$, and Theorems~\ref{thm:finsler-rigidity} and~\ref{thm:riem}. To check (iv) $\implies$ (v), consider the three subcases in turn. If $\mu_{q_1} = \mu_{q_2}$ with $q_1 \neq q_2$, compare the Gibbs estimates of~\cite[Theorem~3.1]{Cli24} along $k$ repetitions of any periodic orbit $\gamma$: this shows $k(q_2 - q_1)(A(\gamma) - c\ell(\gamma))$ stays bounded in $k$ for $c = (P(q_1) - P(q_2))/(q_2 - q_1)$, forcing $A(\gamma) = c\ell(\gamma)$. If $P$ is affine on $[q_1, q_2]$ ($q_1 < q_2$), the midpoint equilibrium state maximizes the variational functional at both endpoints, so $\mu_{q_1} = \mu_{q_2}$. And if $P''(q_0) = 0$, Part~2 with $\psi = -q_0 J$ forces $A(\gamma) = c\ell(\gamma)$ for all $\gamma$.
+
+Next, for (v) $\implies$ (i), $A(\gamma) = c\ell(\gamma)$ gives $J = c + Xf$ by Liv\v{s}ic. Thus $0 = P_{\mathrm{flow}}(-J) = h_{\mathrm{top}}(\phi_1) - c$, and $h_{m_L}(\phi_1) = \int_\Sigma J\,dm_L = c = h_{\mathrm{top}}(\phi_1)$. For (i) $\implies$ (iv) and (v) $\implies$ (vi), Proposition~\ref{prop:conormal}(2) gives $J = h + XU$, so $A(\gamma) = h\ell(\gamma)$ on every closed geodesic $\gamma$. Consequently $P(q) = (1 - q)h$ is affine with $P'' \equiv 0$, and $\mu_q = m_L$ for every $q$. Applying~\cite[Proposition~4.2, p.~9]{DMR23} to the zero-potential counting function $L(s, 0)$ under a positive-pressure constant weight (which needs only non-joint-integrability and positive pressure, not non-rigidity) shows that $\mathcal{P}^*(T, \Delta)$ is nonempty for all large $T$. Every orbit in $(T, T + \Delta]$ satisfies $|A(\gamma) - hT| \le h\Delta = o(\sqrt{T})$, giving~\eqref{eq:subdiff-pos} with probability $1$. Finally, (vi) $\implies$ (v) is the contrapositive of~\eqref{eq:subdiff-zero}.
+
+If conditions (i)--(vii) fail, then $m_L$ and $\mu_{\mathrm{BM}}$ are distinct ergodic probabilities, so $m_L \perp \mu_{\mathrm{BM}}$. Moreover $P''(q) > 0$ for all $q \in \R$ by Part~2, and Parts~2--3 supply both the flow CLT and the arbitrary-pressure weighted prime-orbit CLT.
+\end{proof}
+
+\section{Discussion}\label{sec:discussion}
+
+Theorems~\ref{thm:finsler-rigidity}--\ref{thm:thermo} and Corollary~\ref{cor:orbifold} drop all curvature-sign assumptions from higher-dimensional entropy rigidity ($n \ge 3$) for both Riemannian and reversible Finsler Anosov manifolds. Together with Katok's surface theorem~\cite{Kat82} and Foulon's three-dimensional contact theorem~\cite{Fou01}, Katok's entropy rigidity conjecture holds for every closed Anosov Riemannian manifold regardless of curvature sign. In the reversible Finsler setting, rigidity holds up to strict-contact $C^\infty$-conjugacy, and the infinite-dimensional odd $1$-homogeneous Hamiltonian deformations $b \mapsto F_b$ show it cannot be upgraded to metric isometry.
+
+Three open questions stand out. First, if reversibility fails ($F(x, -v) \neq F(x, v)$), we lose the antipodal flip $\iota$ used in Proposition~\ref{prop:conormal}(3), Stage~1 of Theorem~\ref{thm:smooth}, and the period cancellation~\eqref{eq:c-zero} forcing $c \equiv 0$. It remains open whether irreversible strongly convex Anosov Finsler flows, such as Randers perturbations, admit nontrivial reparametrizations $c \neq 0$ when $h_{m_L} = h_{\mathrm{top}}$. Second, extending Corollary~\ref{cor:orbifold} to closed Riemannian orbifolds without a finite smooth manifold cover (bad orbifolds) requires a direct orbifold version of the formal-symmetry and endpoint arguments. Third, on physical-time Tonelli energy levels $\Sigma = H^{-1}(e)$ where $f = \alpha(X_H)$ varies along orbits (Remark~\ref{rem:scope}), characterizing maximal entropy for the $dH$-induced Liouville measure rather than the contact Reeb measure remains open.
+
+\FloatBarrier
+\appendix
+\section{\texorpdfstring{Curvature-Free Traceability Map for~\cite{Ope26}}{Curvature-Free Traceability Map for OpenAI (2026)}}\label{app:trace}
+
+Table~\ref{tab:trace} records each negative-curvature input used in~\cite{Ope26} alongside its exact curvature-free reversible Finsler replacement established in Sections~\ref{sec:prelim}--\ref{sec:thermo}.
+
+\begin{table}[ht]
+\centering
+\caption{One-to-one replacement of every negative-curvature input in~\cite{Ope26} by curvature-free reversible Anosov Finsler arguments.}
+\label{tab:trace}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Negative-Curvature Input in~\cite{Ope26}} & \textbf{Role in Proof} & \textbf{Curvature-Free Replacement Here} \\
+\midrule
+Section~2 (p.~3): hyperbolicity, smooth leaf bounds, absolute continuity, ergodicity via Brin & Baseline foliation regularity and ergodic time map $f = \phi_T$ & Lemma~\ref{lem:prelim} via Fisher--Hasselblatt~\cite[Thms.~6.1.1, 8.1.26--8.1.27, 12.7.5]{FH19} \\
+Section~2.2, (2.1): positive definite unstable Riccati tensor $U(v)$ & Conormal $m$-forms $u, w$ with $\phi_t^* u = e^{-ht} u$, $w = \iota^* u$ & Proposition~\ref{prop:conormal} via auxiliary-metric $J$ and $d\alpha$-pairing $Q = \ker\alpha / E^u \cong (E^u)^*$ \\
+Section~7.6 (pp.~54--55): ideal boundary, Busemann continuity, convexity of $b_\eta + b_{\zeta_t}$ & Eliminate infinite-dimensional symmetry alternative & Proposition~\ref{prop:busemann}, Proposition~\ref{prop:vis}, Theorem~\ref{thm:endpoint}, and calibrated triangle inequality~\eqref{eq:cal-tri} \\
+Section~8.2 (p.~58): Busemann Hessian bounds \& $U(v) + U(-v) > 0$ & Uniform angular coordinates \& height-cut unstable graphs & Proposition~\ref{prop:busemann}(1),(5), covector angular coordinate~\eqref{eq:cov-ang}, and Anosov splitting transversality \\
+Lemma~8.7 (p.~61): Brin's horospheric holonomy Jacobians & Two-sided bounded volume distortion for $q|_{S_{F,x}^* X}$ & Lemma~\ref{lem:prelim}(2) via~\cite[Thm.~8.1.26 and Def.~8.1.18]{FH19} \\
+Section~9 (p.~62): \cite[Thm.~2]{BFL92} and Manning's $K < 0$ entropy equality & Classification, Riemannian isometry, and volume entropy & Section~\ref{sec:classify} (\cite[Thm.~1bis]{BFL92}, $K(\pi,1)$ torsion removal,~\eqref{eq:c-zero}), Section~\ref{sec:barycenter} (barycenter +~\cite{Rua24}), and Theorem~\ref{thm:thermo}(1) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begingroup\raggedright
+\begin{thebibliography}{CGIP03}
+
+\bibitem[AASS23]{AASS23}
+A.~Abbondandolo, M.~R.~R.~Alves, M.~Sa\u{g}lam, and F.~Schlenk,
+\emph{Entropy collapse versus entropy rigidity for Reeb and Finsler flows},
+Selecta Math.\ (N.S.) \textbf{29} (2023), no.~5, Paper No.~67; arXiv:2103.01144v3 (2023), Appendix~D, pp.~80--85.
+\url{https://doi.org/10.1007/s00029-023-00865-8}
+
+\bibitem[BFL92]{BFL92}
+Y.~Benoist, P.~Foulon, and F.~Labourie,
+\emph{Flots d'Anosov \`a distributions stable et instable diff\'erentiables},
+J.\ Amer.\ Math.\ Soc.\ \textbf{5} (1992), no.~1, 33--74.
+\url{https://doi.org/10.1090/S0894-0347-1992-1124979-1}
+
+\bibitem[BCG95]{BCG95}
+G.~Besson, G.~Courtois, and S.~Gallot,
+\emph{Entropies et rigidit\'es des espaces localement sym\'etriques de courbure strictement n\'egative},
+Geom.\ Funct.\ Anal.\ \textbf{5} (1995), no.~5, 731--799.
+\url{https://doi.org/10.1007/BF01897050}
+
+\bibitem[BCG05]{BCG05}
+G.~Besson, G.~Courtois, and S.~Gallot,
+\emph{In\'egalit\'es de Milnor--Wood g\'eom\'etriques},
+Comment.\ Math.\ Helv.\ \textbf{82} (2007), no.~4, 753--803; arXiv:math/0506425v2 (2005).
+\url{https://doi.org/10.4171/CMH/109}
+
+\bibitem[BK14]{BK14}
+G.~Bianchi and M.~Kelly,
+\emph{The Blaschke--Santal\'o inequality},
+arXiv:1312.0244v3 (2014); published as \emph{A Fourier analytic proof of the Blaschke--Santal\'o inequality}, Proc.\ Amer.\ Math.\ Soc.\ \textbf{143} (2015), no.~11, 4901--4912.
+\url{https://doi.org/10.1090/proc/12785}
+
+\bibitem[CS21]{CS21}
+S.~Cantrell and R.~Sharp,
+\emph{A central limit theorem for periodic orbits of hyperbolic flows},
+Dyn.\ Syst.\ \textbf{36} (2021), no.~1, 142--153.
+\url{https://doi.org/10.1080/14689367.2020.1849030}
+
+\bibitem[Cli24]{Cli24}
+V.~Climenhaga,
+\emph{SRB and equilibrium measures via dimension theory},
+in \emph{A Vision for Dynamics in the 21st Century: The Legacy of Anatole Katok},
+Cambridge Univ.\ Press, 2024, pp.~94--138; arXiv:2009.09260v2 (2021).
+\url{https://arxiv.org/abs/2009.09260}
+
+\bibitem[CGIP03]{CGIP03}
+G.~Contreras, J.-M.~Gambaudo, R.~Iturriaga, and G.~P.~Paternain,
+\emph{The asymptotic Maslov index and its applications},
+Ergodic Theory Dynam.\ Systems \textbf{23} (2003), no.~5, 1415--1443.
+\url{https://doi.org/10.1017/S0143385703000063}
+
+\bibitem[DMR23]{DMR23}
+C.~Dilsavor and J.~Marshall Reber,
+\emph{A positive proportion Livshits theorem},
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{152} (2024), no.~11, 4729--4744; arXiv:2304.01372v2 (2023).
+\url{https://doi.org/10.1090/proc/16880}
+
+\bibitem[DP03]{DP03}
+V.~J.~Donnay and C.~C.~Pugh,
+\emph{Anosov geodesic flows for embedded surfaces},
+Ast\'erisque \textbf{287} (2003), xviii, 61--69.
+
+\bibitem[Dur98]{Dur98}
+C.~E.~Dur\'an,
+\emph{A volume comparison theorem for Finsler manifolds},
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{126} (1998), no.~10, 3079--3082.
+\url{https://doi.org/10.1090/S0002-9939-98-04629-2}
+
+\bibitem[Ebe73]{Ebe73}
+P.~Eberlein,
+\emph{When is a geodesic flow of Anosov type? I, II},
+J.\ Differential Geom.\ \textbf{8} (1973), no.~3, 437--463 and no.~4, 565--577.
+Part~I: \url{https://doi.org/10.4310/jdg/1214431801} and
+Part~II: \url{https://doi.org/10.4310/jdg/1214431959}
+
+\bibitem[FH19]{FH19}
+T.~Fisher and B.~Hasselblatt,
+\emph{Hyperbolic Flows},
+Zurich Lectures in Advanced Mathematics, European Mathematical Society, 2019.
+\url{https://doi.org/10.4171/200}
+
+\bibitem[Fla95]{Fla95}
+L.~Flaminio,
+\emph{Local entropy rigidity for hyperbolic manifolds},
+Comm.\ Anal.\ Geom.\ \textbf{3} (1995), no.~4, 555--596.
+\url{https://doi.org/10.4310/CAG.1995.v3.n4.a2}
+
+\bibitem[Fou01]{Fou01}
+P.~Foulon,
+\emph{Entropy rigidity of Anosov flows in dimension three},
+Ergodic Theory Dynam.\ Systems \textbf{21} (2001), no.~4, 1101--1112.
+\url{https://doi.org/10.1017/S0143385701001523}
+
+\bibitem[FM82]{FM82}
+A.~Freire and R.~Ma\~n\'e,
+\emph{On the entropy of the geodesic flow in manifolds without conjugate points},
+Invent.\ Math.\ \textbf{69} (1982), no.~3, 375--392.
+\url{https://doi.org/10.1007/BF01389360}
+
+\bibitem[Hum26]{Hum26}
+T.~Humbert,
+\emph{Katok's entropy conjecture near real and complex hyperbolic metrics},
+Duke Math.\ J.\ \textbf{175} (2026), no.~1, 135--184; arXiv:2409.11197v3 (2025).
+\url{https://doi.org/10.1215/00127094-2025-0023}
+
+\bibitem[Kat82]{Kat82}
+A.~Katok,
+\emph{Entropy and closed geodesics},
+Ergodic Theory Dynam.\ Systems \textbf{2} (1982), no.~3--4, 339--365.
+\url{https://doi.org/10.1017/S0143385700001656}
+
+\bibitem[Kli74]{Kli74}
+W.~Klingenberg,
+\emph{Riemannian manifolds with geodesic flow of Anosov type},
+Ann.\ of Math.\ (2) \textbf{99} (1974), no.~1, 1--13.
+\url{https://doi.org/10.2307/1971011}
+
+\bibitem[KP14]{KP14}
+G.~Knieper and N.~Peyerimhoff,
+\emph{Noncompact asymptotically harmonic manifolds},
+arXiv:1307.0629v2 (2014); published as \emph{Geometric properties of rank one asymptotically harmonic manifolds}, J.\ Differential Geom.\ \textbf{100} (2015), no.~3, 507--532.
+\url{https://doi.org/10.4310/jdg/1432842363}
+
+\bibitem[Man87]{Man87}
+R.~Ma\~n\'e,
+\emph{On a theorem of Klingenberg},
+in \emph{Dynamical Systems and Bifurcation Theory},
+Pitman Res.\ Notes Math.\ Ser.\ \textbf{160}, Longman, 1987, pp.~319--345.
+
+\bibitem[Man79]{Man79}
+A.~Manning,
+\emph{Topological entropy for geodesic flows},
+Ann.\ of Math.\ (2) \textbf{110} (1979), no.~3, 567--573.
+\url{https://doi.org/10.2307/1971239}
+
+\bibitem[Ope26]{Ope26}
+OpenAI,
+\emph{Entropy equality and local symmetry in negative curvature},
+preprint (September 23, 2026).
+\url{https://github.com/openai/math}
+
+\bibitem[PP90]{PP90}
+W.~Parry and M.~Pollicott,
+\emph{Zeta Functions and the Periodic Orbit Structure of Hyperbolic Dynamics},
+Ast\'erisque \textbf{187--188}, Soci\'et\'e Math\'ematique de France, 1990.
+
+\bibitem[PP94]{PP94}
+G.~P.~Paternain and M.~Paternain,
+\emph{On Anosov energy levels of convex Hamiltonian systems},
+Math.\ Z.\ \textbf{217} (1994), no.~3, 367--376.
+\url{https://doi.org/10.1007/BF02571949}
+
+\bibitem[Rua24]{Rua24}
+Y.~Ruan,
+\emph{The Cayley hyperbolic space and volume entropy rigidity},
+Math.\ Z.\ \textbf{306} (2024), no.~1, Article~4; arXiv:2203.14418v1 (2022).
+\url{https://doi.org/10.1007/s00209-023-03398-0}
+
+\end{thebibliography}
+\endgroup
+
+\end{document}

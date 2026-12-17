@@ -1,0 +1,26 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "AnosovRigidity",
+  "definition_names": [],
+  "theorem_names": [
+    "AnosovRigidity.eq_7_9_eigenvalues",
+    "AnosovRigidity.eq_7_9",
+    "AnosovRigidity.sec7_amgm_det",
+    "AnosovRigidity.sec7_d_div_h0",
+    "AnosovRigidity.sec7_case2",
+    "AnosovRigidity.eq_7_8_cauchy_schwarz",
+    "AnosovRigidity.eq_7_8",
+    "AnosovRigidity.sec7_exact_marking",
+    "AnosovRigidity.sec8_small_interval",
+    "AnosovRigidity.sec6_witness_quadratic",
+    "AnosovRigidity.sec6_witness_quartic",
+    "AnosovRigidity.eq_6_4",
+    "AnosovRigidity.sec6_third_deriv"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
