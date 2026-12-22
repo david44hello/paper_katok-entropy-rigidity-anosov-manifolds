@@ -1,30 +1,32 @@
 # Katok's Entropy Rigidity Conjecture Holds for All Closed Anosov Manifolds Without Curvature Assumptions
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1` (December 17, 2026)
+**Release:** Version 2 (December 22, 2026)
 
-This repository contains the frozen manuscript (`v1`), public LaTeX source with figures, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Katok's Entropy Rigidity Conjecture Holds for All Closed Anosov Manifolds Without Curvature Assumptions*.
+This repository contains the paper (Version 2), its LaTeX source with figures, and the Lean 4 files in `lean/` and `comparator/`.
 
-## Summary
+## Abstract
 
-Let `(M, F)` be a closed connected smooth strongly convex reversible Finsler manifold of dimension `n ≥ 3` with Anosov unit-speed geodesic flow `φ_t`, with no assumption on the sign of flag or sectional curvature. Extending OpenAI (2026) both to arbitrary curvature sign and to reversible Finsler geometry, we prove that the normalized Liouville measure `m_L` maximizes topological entropy, `h_{m_L}(φ_1) = h_top(φ_1)`, if and only if `(S_F^* M, α, φ_t)` is strictly contact `C^∞`-conjugate (time-preservingly, without passing to a finite cover) to the geodesic flow of a closed negatively curved rank-one locally symmetric Riemannian manifold. For Riemannian metrics this proves Katok's 1982 entropy rigidity conjecture for all closed Anosov manifolds of dimension `n ≥ 3` (`∇_g R_g = 0`, complementing Katok's surface theorem) and finite-manifold-cover orbifolds. For reversible Finsler metrics we construct infinite-dimensional non-Riemannian families with prescribed Cartan tensor and `Vol_HT < Vol_BH`, and establish `h_vol(F) = h_top(φ_1)` alongside a seven-way thermodynamic and periodic-orbit fluctuation rigidity equivalence.
+In 1982 Katok conjectured that a closed negatively curved manifold is locally symmetric if its Liouville measure has maximal entropy. OpenAI (2026) proved this in every dimension at least three. Building on that proof, we show that negative curvature can be replaced by the Anosov property of the geodesic flow. For a closed Riemannian manifold of dimension at least three with Anosov geodesic flow, the Liouville entropy equals the topological entropy if and only if the metric is locally symmetric of negative curvature. For reversible Finsler metrics in the same setting, equality holds if and only if the geodesic flow is smoothly conjugate, as a contact flow, to that of such a locally symmetric manifold. The Finsler metric itself need not be Riemannian: following Abbondandolo, Alves, Sağlam, and Schlenk, we give explicit infinite-dimensional families of examples. In this setting, the topological entropy of every reversible Finsler metric is the growth rate of volume in the universal cover.
 
-## Repository Contents
+## Repository contents
 
 | Path | Description |
 | --- | --- |
-| `paper/katok_entropy_rigidity_anosov_manifolds_v1.pdf` | Frozen `v1` manuscript PDF (27 pages) |
-| `paper/katok_entropy_rigidity_anosov_manifolds.tex` | Public LaTeX source for `v1` |
-| `paper/figs/` | Three vector figure PDFs |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`AnosovRigidity`, `13` unconditional `PROVED` declarations across `12` `.lean` files, `0` custom axioms, `0` cited results) |
-| `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`) |
-| `SHA256SUMS` | SHA-256 checksums for the manuscript, source, figures, repository metadata, and frozen statement digest |
+| `paper/katok_entropy_rigidity_anosov_manifolds_v2.pdf` | The paper, Version 2 (35 pages) |
+| `paper/katok_entropy_rigidity_anosov_manifolds.tex` | LaTeX source |
+| `paper/figs/` | Four figures (PDF) |
+| `lean/` | Lean 4 files, unchanged since Version 1 |
+| `comparator/` | Files for the check with `lake comparator`, unchanged since Version 1 |
+| `SHA256SUMS` | Checksums |
 
-## Lean 4 Verification Scope
+## Lean 4 Verification
 
-- **Scope (`13` unconditional `PROVED` declarations, `0` custom axioms, `0` cited results; Theorems 1.1, 1.2, 1.3, 1.5, and Corollary 1.4 kept in paper):** Selected matrix and moment inequalities of Section 7 are verified in Lean 4 (`v4.35.0`, Mathlib `v4.35.0`) and checked with `lake comparator` using `nanoda 0.4.32`, including (7.9) and, for `ℍ_ℝ^n`, `ℍ_ℂ^m`, and `ℍ_ℍ^m`, the pointwise bound in (7.8) with its equality case, together with the step from the central limit theorem to (1.10) in Section 8 and the explicit computations of Section 6. Theorems 1.1, 1.2, 1.3, and 1.5 and Corollary 1.4 remain outside the formalization. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
+Lean 4 source: https://github.com/david44hello/paper_katok-entropy-rigidity-anosov-manifolds/tree/v1/lean (checked with `lake comparator` using `nanoda` 0.4.32). The 13 checked statements are supporting steps only. For the barycenter construction of Appendix C, they are inequality (C.9); for `ℍ_ℝ^n`, `ℍ_ℂ^m`, and `ℍ_ℍ^m`, the bound (C.8) at one point with its equality case, given (C.7), the formula for `K`, and that `A` and `H` are positive definite; and, in this equality case, the almost-everywhere identity used for (1.8). For (1.10), it is the step from the limit law to small intervals, without the rescaling by `√T`. For Section 6, they are the values of `Λ`, the derivative in (6.4), and an explicit solution of the scalar equation before (6.6) with the third derivative computed from it. All proofs use only Lean's three standard axioms. Theorems 1.1, 1.2, 1.3, and 1.5 and Corollary 1.4 are not formalized in Lean.
 
-## How to Verify
+The Lean files cite the numbers and source lines of Version 1. The barycenter proof in Section 7 of Version 1 is Appendix C of Version 2, and its equations (7.1) to (7.9) are now (C.1) to (C.9). The numbers (1.8), (1.10), (6.3), (6.4), and (6.6) are the same in both versions. "Section 8, Part 3" in the Lean files is the paragraph "Small intervals" in Section 8 of Version 2.
+
+## How to verify
 
 From the repository root:
 
@@ -33,9 +35,9 @@ sha256sum -c lean/FROZEN_STATEMENTS_SHA256SUMS
 (cd lean && bash scripts/check.sh)
 ```
 
-For the sandboxed comparator check, see [`comparator/README.md`](comparator/README.md).
+For the check with `lake comparator`, see [`comparator/README.md`](comparator/README.md).
 
 ## License
 
-- Manuscript and figures (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
-- Lean 4 formalization companion, comparator configuration, and repository documentation (`lean/`, `comparator/`, and root documentation): Copyright (C) Dave Goel 2026–now. Licensed under the Apache License, Version 2.0; see [`LICENSE`](LICENSE) and [`LICENSE-APACHE`](LICENSE-APACHE).
+- Paper and figures (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
+- Lean 4 files, comparator configuration, and repository documentation (`lean/`, `comparator/`, and root documentation): Copyright (C) Dave Goel 2026–now. Licensed under the Apache License, Version 2.0; see [`LICENSE`](LICENSE) and [`LICENSE-APACHE`](LICENSE-APACHE).
