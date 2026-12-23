@@ -11,7 +11,7 @@ Timestamp Status at a Glance
 - Proof Package Generated: 2026-12-22 22:17:07 UTC
 - Manifest (SHA256SUMS.txt) SHA-256: 1f615cb251cdf10db8750bb121d2d7b8c497f43006b0ae7bd6398df83601e384
 - RFC 3161 Trusted Timestamp (Instant UTC): VERIFIED — 2026-12-22 22:16:59 UTC (signed by DigiCert, serial 0x5A2AC3F2E801D205DD1C9AB018B8404C; verified locally with OpenSSL against system CA root bundle)
-- OpenTimestamps (Bitcoin Blockchain): Pending Bitcoin confirmation — submitted 2026-12-22 22:17 UTC (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- OpenTimestamps (Bitcoin Blockchain): Confirmed in Bitcoin block #981239 at 2026-12-22 22:53:33 UTC (block hash 000000000000000000008c22a3b9b7b70b8a6d42b5d6cedabe2d278c3571c8ff; cryptographically verified merkle root)
 
 Certified Files & Exact SHA-256 Fingerprints
 --------------------------------------------
@@ -47,8 +47,8 @@ Cryptographic Proof Files in This Folder
 ----------------------------------------
 - RFC 3161 (.tsr): SHA256SUMS.txt.tsr certifies SHA256SUMS.txt (SHA-256 1f615cb251cdf10db8750bb121d2d7b8c497f43006b0ae7bd6398df83601e384) at 2026-12-22 22:16:59 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
 - RFC 3161 (.tsr): katok_entropy_rigidity_anosov_manifolds_v2.pdf.tsr certifies katok_entropy_rigidity_anosov_manifolds_v2.pdf (SHA-256 1cea0a2826ee3d732a77a17eef48c5ccf319519d487ac6f55dcea0a1584329bf) at 2026-12-22 22:17:02 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
-- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 1f615cb251cdf10db8750bb121d2d7b8c497f43006b0ae7bd6398df83601e384) — Pending Bitcoin confirmation — submitted 2026-12-22 22:17 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
-- OpenTimestamps (.ots): katok_entropy_rigidity_anosov_manifolds_v2.pdf.ots certifies katok_entropy_rigidity_anosov_manifolds_v2.pdf (SHA-256 1cea0a2826ee3d732a77a17eef48c5ccf319519d487ac6f55dcea0a1584329bf) — Pending Bitcoin confirmation — submitted 2026-12-22 22:17 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
+- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 1f615cb251cdf10db8750bb121d2d7b8c497f43006b0ae7bd6398df83601e384) — Confirmed in Bitcoin block #981239 at 2026-12-22 22:53:33 UTC (block 000000000000000000008c22a3b9b7b70b8a6d42b5d6cedabe2d278c3571c8ff).
+- OpenTimestamps (.ots): katok_entropy_rigidity_anosov_manifolds_v2.pdf.ots certifies katok_entropy_rigidity_anosov_manifolds_v2.pdf (SHA-256 1cea0a2826ee3d732a77a17eef48c5ccf319519d487ac6f55dcea0a1584329bf) — Confirmed in Bitcoin block #981239 at 2026-12-22 22:53:33 UTC (block 000000000000000000008c22a3b9b7b70b8a6d42b5d6cedabe2d278c3571c8ff).
 
 Public Links & Third-Party Web Archives
 ---------------------------------------
